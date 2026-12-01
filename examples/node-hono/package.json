@@ -10,13 +10,13 @@
 		"start": "node dist/server/index.mjs"
 	},
 	"dependencies": {
-		"hono": "^4.13.16",
+		"hono": "^4.13.23",
 		"sirv": "^3.0.2",
 		"srvx": "^1.0.8"
 	},
 	"devDependencies": {
 		"@vite-deploy/node": "^0.0.6",
 		"typescript": "7.0.2",
-		"vite": "^8.3.5"
+		"vite": "^8.4.0"
 	}
 }
