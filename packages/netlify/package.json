@@ -39,12 +39,12 @@
 		"vite": "^8.0.0"
 	},
 	"devDependencies": {
-		"@types/node": "^26.6.6",
+		"@types/node": "^26.6.11",
 		"typescript": "7.0.2"
 	},
 	"dependencies": {
-		"@netlify/functions": "^6.0.3",
-		"@netlify/vite-plugin": "^3.0.1",
+		"@netlify/functions": "^6.1.2",
+		"@netlify/vite-plugin": "^3.1.0",
 		"@vite-deploy/internal-helpers": "^0.2.1",
 		"cookie-es": "^3.1.1",
 		"srvx": "^1.0.8"

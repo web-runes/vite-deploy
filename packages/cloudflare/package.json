@@ -40,11 +40,11 @@
 		"wrangler": "^4.76.0"
 	},
 	"devDependencies": {
-		"@types/node": "^26.6.6",
+		"@types/node": "^26.6.11",
 		"typescript": "7.0.2"
 	},
 	"dependencies": {
-		"@cloudflare/vite-plugin": "^1.66.0",
+		"@cloudflare/vite-plugin": "^1.70.2",
 		"@vite-deploy/internal-helpers": "^0.2.1"
 	}
 }
