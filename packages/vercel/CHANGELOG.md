@@ -1,5 +1,13 @@
 # @vite-deploy/vercel
 
+## 0.2.3
+
+### Patch Changes
+
+- [#86](https://github.com/web-runes/vite-deploy/pull/86) [`3d11957`](https://github.com/web-runes/vite-deploy/commit/3d11957f171fab3657aceac458dd51c61af80397) Thanks [@florian-lefebvre](https://github.com/florian-lefebvre)! - Fixes a server error when rendering Astro components in preview and production. Vite Deploy preserves the asset manifest that `@astrojs/vite-plugin-astro` writes during the build.
+- Updated dependencies [[`3d11957`](https://github.com/web-runes/vite-deploy/commit/3d11957f171fab3657aceac458dd51c61af80397)]:
+  - @vite-deploy/internal-helpers@0.2.3
+
 ## 0.2.2
 
 ### Patch Changes

@@ -22,7 +22,7 @@
 		"@types/node": "^26.6.11",
 		"@types/react": "^19.3.3",
 		"@types/react-dom": "^19.3.0",
-		"@vite-deploy/vercel": "^0.2.2",
+		"@vite-deploy/vercel": "^0.2.3",
 		"@vitejs/plugin-react": "^6.3.0",
 		"tailwindcss": "^4.3.5",
 		"typescript": "^7.0.2",
