@@ -1,0 +1,59 @@
+---
+title: Astro
+description: Render Astro components from your Vite app's fetch handler.
+---
+
+Use the [experimental Astro Vite plugin](https://docs.astro.build/en/reference/vite-plugin-astro/) to render `.astro` components in a Vite app. Your `fetch` handler chooses which component to render for each request. If you use Astro's file-based routing in `src/pages/`, follow [Astro's deployment guide](https://docs.astro.build/en/guides/on-demand-rendering/).
+
+## Examples
+
+Choose the example for your host. Each example uses [server output](/outputs/#server-ssr) to render a greeting from the `name` query parameter.
+
+- [Cloudflare Workers](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-astro)
+- [Netlify](https://github.com/web-runes/vite-deploy/tree/main/examples/netlify-astro)
+- [Node.js](https://github.com/web-runes/vite-deploy/tree/main/examples/node-astro)
+- [Vercel](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-astro)
+
+In the example directory, install the dependencies and start the development server:
+
+```sh
+npm install
+npm run dev
+```
+
+Open the local URL that Vite displays. At `/`, the heading reads **Hello, Astro!** Enter `Ada` and click **Say hello**. The browser requests `/?name=Ada` and the heading changes to **Hello, Ada!**
+
+## Render a component
+
+In `vite.config.ts`, each example registers `astro()` from `@astrojs/vite-plugin-astro` alongside the [adapter for its host](/adapters/). The adapter sets the build entrypoints and output directories.
+
+The handler in `src/handler.ts` (`src/worker.ts` on Cloudflare) calls `renderToResponse()` from `@astrojs/runtime`. For example, the Node.js handler renders `src/Page.astro` at `/`:
+
+```ts title="src/handler.ts"
+import { renderToResponse } from "@astrojs/runtime";
+import type { ExportedHandler } from "@vite-deploy/node";
+import Page from "./Page.astro";
+
+export default {
+  fetch(request) {
+    if (new URL(request.url).pathname !== "/") {
+      return new Response("Not found", { status: 404 });
+    }
+
+    return renderToResponse(Page, { request, props: { platform: "Node.js" } });
+  },
+} satisfies ExportedHandler;
+```
+
+Passing `request` lets the component read `Astro.url.searchParams.get("name")`. The component gets the host name from `Astro.props.platform`. For TypeScript, `src/env.d.ts` [declares the type of `.astro` imports](https://docs.astro.build/en/reference/vite-plugin-astro/#typescript).
+
+## Verify the build
+
+Press `Ctrl+C` to stop the development server. Build the app and start the preview server:
+
+```sh
+npm run build
+npm run preview
+```
+
+Open `/?name=Ada` at the preview URL. Check that the heading still reads **Hello, Ada!** and appears in purple. The production build serves the component's scoped styles as a separate stylesheet. On Node.js, [serve the client files](/adapters/node/#static-assets) before passing requests to the handler.

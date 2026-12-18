@@ -1,0 +1,21 @@
+{
+	"name": "@example/cloudflare-astro",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build && tsc",
+		"preview": "vite preview"
+	},
+	"dependencies": {
+		"@astrojs/runtime": "^0.1.2"
+	},
+	"devDependencies": {
+		"@astrojs/vite-plugin-astro": "^0.1.3",
+		"@vite-deploy/cloudflare": "^0.2.0",
+		"cf": "^1.1.0",
+		"typescript": "7.0.2",
+		"vite": "^8.4.0"
+	}
+}

@@ -11,6 +11,8 @@ Use Vite Deploy to package an existing request handler for a [supported host](/d
 
 For an Astro site, use [Astro's deployment adapters](https://docs.astro.build/en/guides/on-demand-rendering/). Astro lets you choose which pages to render on request and which to generate at build time.
 
+If your Vite app handles routing, you can [render Astro components in your `fetch` handler](/integrate-with/astro/) and deploy with Vite Deploy.
+
 ## Cloudflare Vite plugin
 
 The [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/) runs your app in the Workers runtime during development and builds it for Cloudflare. To prerender selected routes with Vite Deploy, use the [Cloudflare adapter](/adapters/cloudflare/). It includes the plugin, so you only need one entry in your Vite configuration.
