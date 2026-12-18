@@ -1,10 +1,10 @@
 ---
 
-"@vite-deploy/cloudflare": major
+"@vite-deploy/cloudflare": minor
 
 ---
 
-Updates the Cloudflare adapter to use Cloudflare Vite plugin v2. The adapter reads `cloudflare.config.ts` and writes deployment files to `.cloudflare/output/`.
+**BREAKING CHANGE:** The Cloudflare adapter uses Cloudflare Vite plugin v2. You must migrate from Wrangler to `cf` and move your Worker settings to `cloudflare.config.ts`. The adapter writes deployment files to `.cloudflare/output/`.
 
 To [migrate from Wrangler](https://developers.cloudflare.com/cf/wrangler/migrate/):
 
