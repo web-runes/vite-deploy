@@ -6,5 +6,6 @@
 			"repo": "web-runes/vite-deploy"
 		}
 	],
-	"access": "public"
+	"access": "public",
+	"format": false
 }
