@@ -1,6 +1,6 @@
 {
 	"name": "@vite-deploy/cloudflare",
-	"version": "0.1.1",
+	"version": "0.2.0",
 	"description": "Deploy your Vite project to Cloudflare.",
 	"type": "module",
 	"sideEffects": false,
@@ -44,6 +44,6 @@
 	},
 	"dependencies": {
 		"@cloudflare/vite-plugin": "^2.1.1",
-		"@vite-deploy/internal-helpers": "^0.2.1"
+		"@vite-deploy/internal-helpers": "^0.2.2"
 	}
 }

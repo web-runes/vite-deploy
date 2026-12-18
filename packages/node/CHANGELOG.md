@@ -1,5 +1,13 @@
 # @vite-deploy/node
 
+## 0.0.7
+
+### Patch Changes
+
+- [#83](https://github.com/web-runes/vite-deploy/pull/83) [`40e1bd1`](https://github.com/web-runes/vite-deploy/commit/40e1bd114ed87995c28de82ea245a8e2b73d702f) Thanks [@florian-lefebvre](https://github.com/florian-lefebvre)! - Fixes builds, prerendering, and preview when Vite uses absolute paths for the client or server output directory.
+- Updated dependencies [[`40e1bd1`](https://github.com/web-runes/vite-deploy/commit/40e1bd114ed87995c28de82ea245a8e2b73d702f)]:
+  - @vite-deploy/internal-helpers@0.2.2
+
 ## 0.0.6
 
 ### Patch Changes

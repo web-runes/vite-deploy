@@ -1,5 +1,26 @@
 # @vite-deploy/cloudflare
 
+## 0.2.0
+
+### Minor Changes
+
+- [#83](https://github.com/web-runes/vite-deploy/pull/83) [`40e1bd1`](https://github.com/web-runes/vite-deploy/commit/40e1bd114ed87995c28de82ea245a8e2b73d702f) Thanks [@florian-lefebvre](https://github.com/florian-lefebvre)! - **BREAKING CHANGE:** The Cloudflare adapter uses Cloudflare Vite plugin v2. You must migrate from Wrangler to `cf` and move your Worker settings to `cloudflare.config.ts`. The adapter writes deployment files to `.cloudflare/output/`.
+  
+  To [migrate from Wrangler](https://developers.cloudflare.com/cf/wrangler/migrate/):
+  
+  1. Replace `wrangler` with `cf` and move your Worker settings to `cloudflare.config.ts`. Set `worker.entrypoint` to the previous `main` value.
+  2. Keep `@vite-deploy/cloudflare` in `vite.config.ts`. Remove any `configPath` option and any duplicate registration of `@cloudflare/vite-plugin`.
+  3. Replace `worker-configuration.d.ts` with `.cloudflare/types/index.d.ts` in `tsconfig.json`. Remove `wrangler types` from your scripts and run `vite build` before `tsc` to generate Worker types.
+  4. Run `vite build` followed by `cf deploy --prebuilt` to deploy.
+
+### Patch Changes
+
+- [#83](https://github.com/web-runes/vite-deploy/pull/83) [`40e1bd1`](https://github.com/web-runes/vite-deploy/commit/40e1bd114ed87995c28de82ea245a8e2b73d702f) Thanks [@florian-lefebvre](https://github.com/florian-lefebvre)! - Fixes an inspector port conflict that could cause parallel Cloudflare builds to fail during prerendering.
+
+- [#83](https://github.com/web-runes/vite-deploy/pull/83) [`40e1bd1`](https://github.com/web-runes/vite-deploy/commit/40e1bd114ed87995c28de82ea245a8e2b73d702f) Thanks [@florian-lefebvre](https://github.com/florian-lefebvre)! - Fixes cache rules for static assets when the client and server use different `build.assetsDir` values.
+- Updated dependencies [[`40e1bd1`](https://github.com/web-runes/vite-deploy/commit/40e1bd114ed87995c28de82ea245a8e2b73d702f)]:
+  - @vite-deploy/internal-helpers@0.2.2
+
 ## 0.1.1
 
 ### Patch Changes
