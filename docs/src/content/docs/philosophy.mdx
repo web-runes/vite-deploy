@@ -1,23 +1,27 @@
 ---
-title: Philosophy
+title: How Vite Deploy works
+description: Follow a request through development, prerendering, and production.
 ---
 
-**Vite Deploy** is the primitive to **deploy your Vite project anywhere**, no matter if it's meant to be rendered statically (SSG), on-demand (SSR) or both.
+Vite Deploy uses the same request handler to serve your app in development, generate pages at build time, and respond to visitors in production. You can write the handler yourself or [use a framework](/integrate-with/).
 
-## Features
+## How a request reaches your app
 
-**Vite Deploy is a primitive.** It does very few things but very well:
+Suppose your app has a public home page at `/` and a private dashboard at `/dashboard`. Everyone sees the same home page. To render the dashboard, your handler reads a session cookie and looks up the visitor's account.
 
-- [**Deploy anywhere**](/deploy/): no matter where you're hosting your site, we got you covered.
-- [**Prerendering**](/outputs/): render your site statically (SSG), on-demand (SSR) or both.
-- [**Integrate with other tools**](/integrate-with/): use your favorite web framework and tools.
+With [hybrid output](/outputs/#hybrid), you can [prerender the home page](/prerendering/) and check the visitor's session on each dashboard request:
+
+1. **Development:** When you run `vite dev`, Vite calls your handler for both paths. You can edit either page and see the result locally.
+2. **Build:** When you run `vite build`, Vite Deploy requests `/` and saves the response as `index.html`. The build also includes the server code for `/dashboard`.
+3. **Preview:** When you run `vite preview`, Vite serves `index.html` for `/` and calls the built handler for `/dashboard`.
+4. **Production:** After you [deploy the build](/deploy/), your host serves the home page from a file. Each dashboard request reaches the handler with the visitor's cookie.
+
+To update the home page, rebuild and redeploy the app. The dashboard can show changes to the visitor's account on the next request.
 
 ## Design principles
 
-Here are 3 core design principles to help explain why we built Vite Deploy, the problems that it exists to solve, and why Vite Deploy may be the best choice for your project or team.
+- **Your app handles requests.** All adapters accept a `fetch` method that takes a `Request` and returns a `Response` or `Promise<Response>`. If you change hosts, check that the runtime supports the APIs and bindings your handler uses.
+- **The adapter builds for one host.** Each [adapter](/adapters/) is a Vite plugin. All adapters use the same [options](/configuration/) to select an output mode and list paths to prerender.
+- **The host runs the server.** Cloudflare, Netlify, and Vercel start the server for you. With the [Node adapter](/adapters/node/), you decide how to start the server and serve files.
 
-Vite Deploy is...
-
-1. **Transparent**: no codegen, no hidden CLI, no private state. Each adapter is a Vite plugin and your handler is just a module Vite builds: easy to debug and easy to contribute to.
-2. **Focused**: one package per host. You install `@vite-deploy/cloudflare` or `@vite-deploy/netlify`, not a megapackage that ships every platform's code. Smaller footprint, fewer abstractions, and the option set stays specific to the platform you actually target.
-3. **Easy to use and integrate**: the handler is a standard `fetch` function (or a Node-style handler for the Node adapter). No Vite Deploy-specific runtime to learn, no framework lock-in: it works with Hono, Express, TanStack Start and more.
+[Compare Vite Deploy with other tools](/comparison/) to decide which parts of your app you want a framework or hosting provider to manage.

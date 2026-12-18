@@ -1,45 +1,65 @@
 ---
 title: Bun
+description: Use Bun to run the HTTP server you build with the Node adapter.
 ---
 
-import { Steps } from "@astrojs/starlight/components"
+[Install Bun](https://bun.com/docs/installation) and set up the [Node adapter](/adapters/node/#installation) with server or hybrid output. If you use the [Node.js starter](/quick-start/#new-project), you can run it on Bun without changing `src/server.ts`.
 
-[Bun](https://bun.com/) is a fast, incrementally adoptable all-in-one JavaScript, TypeScript & JSX toolkit.
+Keep the starter's server if your app serves static files or prerendered pages. For an API, you can [use Bun's HTTP server](#use-bunserve) instead.
 
-<Steps>
+## Build and run the server
 
-1. Check [Bun's Vite guide](https://bun.com/docs/guides/ecosystem/vite)
+1. In the project root, build your app:
 
-2. Follow the [Node adapter guide](/adapters/node/#installation)
+   ```sh
+   npx vite build
+   ```
 
-3. Implement the [`serverEntrypoint`](/adapters/node/#serverentrypoint) using Bun APIs:
+2. If you deploy to another machine, copy `dist/`, `package.json`, and the lockfile to that machine. Install your production dependencies there.
+3. In the project root on the host, start the server:
 
-    ```ts title="src/server.ts"
-    import mod from "./handler";
-    import sirv from "sirv";
-    import { toFetchHandler } from "srvx/node"
-    import { fileURLToPath } from "node:url";
-    
-    const server = Bun.serve({
-        port: 3000,
-        fetch(request) {
-            const response = toFetchHandler(sirv(fileURLToPath(new URL("../client/", import.meta.url)), {
-                setHeaders: (res, pathname) => {
-                    if (pathname.startsWith("/assets/")) {
-                        res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-                    }
-                },
-            }))(request);
-            if (response.status !== 404) {
-                return response;
-            }
-            return mod.fetch(request);
-        },
-    });
-    
-    console.log("Ready at http://localhost:3000");
-    ```
+   ```sh
+   bun dist/server/index.mjs
+   ```
 
-4. After the build, run the server with `bun ./dist/server/index.mjs`
+4. Open a route in your app. If you run the starter locally, `http://localhost:3000/hello` returns text that starts with `Running /hello in`. To test static files, open `/favicon.svg`.
 
-</Steps>
+## Use `Bun.serve`
+
+If you're building an API, you can send every request to your `fetch` handler. Stop any server running on port `3000` and replace `src/server.ts` with this code. Keep your handler in `src/handler.ts` so you can test it with Vite.
+
+```ts title="src/server.ts"
+import app from "./handler";
+
+Bun.serve({
+  port: 3000,
+  fetch(request) {
+    return app.fetch(request);
+  },
+});
+```
+
+If you check the server with TypeScript, install the Bun types:
+
+```sh
+npm install -D @types/bun
+```
+
+If your `tsconfig.json` specifies `compilerOptions.types`, add `bun` to the list. For example, the Node.js starter needs these entries:
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "types": ["bun", "vite/client", "@vite-deploy/node/types"]
+  }
+}
+```
+
+Build and start the API server:
+
+```sh
+npx vite build
+bun dist/server/index.mjs
+```
+
+Open an API route. With the starter handler, both `/hello` and `/favicon.svg` return text because the server sends every request to the handler.

@@ -1,44 +1,68 @@
 ---
 title: Deno
+description: Run your server with Deno and grant it permission to read files and accept requests.
 ---
 
-import { Steps } from "@astrojs/starlight/components"
+[Install Deno](https://docs.deno.com/runtime/getting_started/installation/) and set up the [Node adapter](/adapters/node/#installation) with server or hybrid output. If you use the [Node.js starter](/quick-start/#new-project), you can run it on Deno without changing `src/server.ts`.
 
-[Deno](https://deno.com/) is the open-source JavaScript runtime for the modern web.
+Keep the starter's server if your app serves static files or prerendered pages. For an API, you can [use Deno's HTTP server](#use-denoserve) instead.
 
-<Steps>
+## Build and run the server
 
-1. Follow the [Node adapter guide](/adapters/node/#installation)
+1. In the project root, build your app:
 
-2. Implement the [`serverEntrypoint`](/adapters/node/#serverentrypoint) using Deno APIs:
+   ```sh
+   npx vite build
+   ```
 
-    ```ts title="src/server.ts"
-    import mod from "./handler";
-    import sirv from "sirv";
-    import { toFetchHandler } from "srvx/node"
-    import { fileURLToPath } from "node:url";
-    
-    const server = Deno.serve({
-        port: 3000,
-        handler(request) {
-            const response = toFetchHandler(sirv(fileURLToPath(new URL("../client/", import.meta.url)), {
-                setHeaders: (res, pathname) => {
-                    if (pathname.startsWith("/assets/")) {
-                        res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-                    }
-                },
-            }))(request);
-            if (response.status !== 404) {
-                return response;
-            }
-            return mod.fetch(request);
-        },
-    });
-    
-    console.log("Ready at http://localhost:3000");
-    ```
+2. If you deploy to another machine, copy `dist/`, `package.json`, and the lockfile to that machine. Install your production dependencies in `node_modules/` there.
+3. In the project root on the host, start the server. Grant Deno read access to serve files and network access to listen for requests:
 
-3. After the build, run the server with `deno run --allow-read --allow-net ./dist/server/index.mjs`
+   ```sh
+   deno run --allow-read --allow-net dist/server/index.mjs
+   ```
 
+   If your server reads the port from `process.env.PORT`, grant access to that variable:
 
-</Steps>
+   ```sh
+   deno run --allow-read --allow-net --allow-env=PORT dist/server/index.mjs
+   ```
+
+4. Open a route in your app. If you run the starter locally, `http://localhost:3000/hello` returns text that starts with `Running /hello in`. To test static files, open `/favicon.svg`.
+
+If Deno reports a permission error, check which [permissions your app requires](https://docs.deno.com/runtime/fundamentals/security/).
+
+## Use `Deno.serve`
+
+If you're building an API, you can send every request to your `fetch` handler. Stop any server running on port `3000` and replace `src/server.ts` with this code. Keep your handler in `src/handler.ts` so you can test it with Vite.
+
+```ts title="src/server.ts"
+import app from "./handler";
+
+Deno.serve({ port: 3000 }, (request) => app.fetch(request));
+```
+
+If you check the server with TypeScript, install the Deno types:
+
+```sh
+npm install -D @types/deno
+```
+
+If your `tsconfig.json` specifies `compilerOptions.types`, add `deno` to the list. For example, the Node.js starter needs these entries:
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "types": ["deno", "vite/client", "@vite-deploy/node/types"]
+  }
+}
+```
+
+Build and start the API server. The starter handler only needs network access:
+
+```sh
+npx vite build
+deno run --allow-net dist/server/index.mjs
+```
+
+Open an API route. With the starter handler, both `/hello` and `/favicon.svg` return text because the server sends every request to the handler.

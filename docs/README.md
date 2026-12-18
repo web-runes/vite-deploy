@@ -1,49 +1,44 @@
-# Starlight Starter Kit: Basics
+# Vite Deploy documentation
 
-[![Built with Starlight](https://astro.badg.es/v2/built-with-starlight/tiny.svg)](https://starlight.astro.build)
+The [Vite Deploy documentation](https://vite-deploy.web-runes.dev/) uses Astro and Starlight. Edit the `.mdx` files in [src/content/docs](./src/content/docs/). Each file defines a route. For example, `deploy/node.mdx` serves `/deploy/node/`.
 
-```
-pnpm create astro@latest -- --template starlight
-```
+## Run the site locally
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Use the [repository's Node.js and pnpm versions](../README.md#work-in-this-repository). The build needs network access to fetch package versions and fonts.
 
-## 🚀 Project Structure
+From the repository root, install the dependencies and start the development server:
 
-Inside of your Astro + Starlight project, you'll see the following folders and files:
-
-```
-.
-├── public/
-├── src/
-│   ├── assets/
-│   ├── content/
-│   │   └── docs/
-│   └── content.config.ts
-├── astro.config.mjs
-├── package.json
-└── tsconfig.json
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter docs dev
 ```
 
-Starlight looks for `.md` or `.mdx` files in the `src/content/docs/` directory. Each file is exposed as a route based on its file name.
+Open the local URL that Astro displays. When you save a page, Astro updates the preview.
 
-Images can be added to `src/assets/` and embedded in Markdown with a relative link.
+## Add a page
 
-Static assets, like favicons, can be placed in the `public/` directory.
+1. Create an `.mdx` file in `docs/src/content/docs/`. Set `title` and `description` in the frontmatter. Each section index displays the description next to the link to the page.
+2. For a top-level page, add its slug to the sidebar in [astro.config.mjs](./astro.config.mjs). Starlight adds pages in `adapters/`, `deploy/`, and `integrate-with/` automatically.
+3. Link to the page from related guides. Include a trailing slash in the path, even when you link to a heading. For example, use `/adapters/node/#serverentrypoint`.
 
-## 🧞 Commands
+## Check your changes
 
-All commands are run from the root of the project, from a terminal:
+Stop the development server. From the repository root, build the site and preview the result:
 
-| Command                | Action                                           |
-| :--------------------- | :----------------------------------------------- |
-| `pnpm install`         | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
+```sh
+pnpm --filter docs build
+pnpm --filter docs preview
+```
 
-## 👀 Want to learn more?
+The build checks internal links and writes the site to `docs/dist/`. Open the pages you edited at the preview URL. Check links from package READMEs separately.
 
-Check out [Starlight’s docs](https://starlight.astro.build/), read [the Astro documentation](https://docs.astro.build), or jump into the [Astro Discord server](https://astro.build/chat).
+## Test a guide with a local example
+
+Build the workspace packages before you run an example. To test the Node.js starter, run these commands from the repository root:
+
+```sh
+pnpm build
+pnpm --filter @example/node-server dev
+```
+
+Check that `/` displays `foo` and `/anything` returns text that starts with `Running /anything in`. To test the adapters, stop the server and [run the test suite](../README.md#work-in-this-repository).

@@ -1,258 +1,147 @@
 ---
 type: package
 title: "@vite-deploy/vercel"
+description: Serve files on Vercel and handle dynamic requests with a Node.js function.
 githubURL: https://github.com/web-runes/vite-deploy/tree/main/packages/vercel/
 sidebar:
-    label: Vercel
+  label: Vercel
 ---
 
 import PackageManagerTabs from "../../../components/PackageManagerTabs.astro"
 import { Steps } from "@astrojs/starlight/components"
 
-This adapter allows you to deploy your Vite project to [Vercel](https://vercel.com/). Learn how in our [Vercel deployment guide](/deploy/vercel/).
-
-Vercel is a deployment platform that allows you to host your site by connecting directly to your GitHub repository. This adapter builds your Vite project for deployment through Vercel.
+Use the Vercel adapter to serve static files and run your request handler as a Node.js function on Vercel.
 
 ## Installation
 
 ### Starter template
 
-<Steps>
-
-1. Download a basic template for your favorite host:
-
-    ```sh
-    npx giget@latest gh:web-runes/vite-deploy/examples/vercel-server
-    ```
-
-2. Install dependencies:
-
-    <PackageManagerTabs>
-      <Fragment slot="npm">
-        ```sh
-        npm install
-        ```
-      </Fragment>
-      <Fragment slot="pnpm">
-        ```sh
-        pnpm install
-        ```
-      </Fragment>
-      <Fragment slot="yarn">
-        ```sh
-        yarn install
-        ```
-      </Fragment>
-    </PackageManagerTabs>
-
-3. Start the development server:
-
-    <PackageManagerTabs>
-      <Fragment slot="npm">
-        ```sh
-        npm run dev
-        ```
-      </Fragment>
-      <Fragment slot="pnpm">
-        ```sh
-        pnpm dev
-        ```
-      </Fragment>
-      <Fragment slot="yarn">
-        ```sh
-        yarn dev
-        ```
-      </Fragment>
-    </PackageManagerTabs>
-
-</Steps>
+To try the adapter in a sample app, select **Vercel** in the [quick start](/quick-start/#new-project).
 
 ### Manual install
 
+The adapter requires Vite 8.
+
 <Steps>
 
-1. Add `@vite-deploy/vercel` to your project's dependencies using your preferred package manager:
+1. Install the adapter:
 
     <PackageManagerTabs>
       <Fragment slot="npm">
         ```sh
-        npm install @vite-deploy/vercel
+        npm install -D @vite-deploy/vercel
         ```
       </Fragment>
       <Fragment slot="pnpm">
         ```sh
-        pnpm add @vite-deploy/vercel
+        pnpm add -D @vite-deploy/vercel
         ```
       </Fragment>
       <Fragment slot="yarn">
         ```sh
-        yarn add @vite-deploy/vercel
+        yarn add -D @vite-deploy/vercel
         ```
       </Fragment>
     </PackageManagerTabs>
 
-2. Add the plugin to your Vite config file:
+2. In `vite.config.ts`, add `vercel()` to the `plugins` array. Set `handlerEntrypoint` to the path of your request handler:
 
-    ```js title="vite.config.js" ins={1,5-8}
+    ```ts title="vite.config.ts"
     import vercel from "@vite-deploy/vercel";
     import { defineConfig } from "vite";
 
     export default defineConfig({
-      plugins: [vercel({
-        output: "server",
-        handlerEntrypoint: "./src/handler.ts",
-      })]
+      plugins: [
+        vercel({
+          output: "server",
+          handlerEntrypoint: "./src/handler.ts",
+        }),
+      ],
     });
     ```
 
-3. Update your TypeScript config file to include necessary types:
-
-    ```jsonc title="tsconfig.json" ins={5}
-    {
-      "compilerOptions": {
-        "types": [
-          "vite/client",
-          "@vite-deploy/vercel/types"
-        ]
-      },
-    }
-    ```
-
-4. Create the handler entrypoint:
+3. If your [framework provides a handler](/integrate-with/), set `handlerEntrypoint` to that module. Otherwise, create `src/handler.ts`. This example returns the requested path and the Vercel request ID:
 
     ```ts title="src/handler.ts"
     import type { ExportedHandler } from "@vite-deploy/vercel";
 
     export default {
       fetch(request) {
-        const url = new URL(request.url);
-        return new Response(`Running ${url.pathname} in ${navigator.userAgent}!`);
+        const { pathname } = new URL(request.url);
+        return Response.json({ pathname, id: request.headers.get("x-vercel-id") });
       },
     } satisfies ExportedHandler;
     ```
 
+4. If you use TypeScript, add `vite/client` and `@vite-deploy/vercel/types` to [`compilerOptions.types`](/configuration/#typescript).
+
 5. Start the development server:
 
-    <PackageManagerTabs>
-      <Fragment slot="npm">
-        ```sh
-        npm run dev
-        ```
-      </Fragment>
-      <Fragment slot="pnpm">
-        ```sh
-        pnpm dev
-        ```
-      </Fragment>
-      <Fragment slot="yarn">
-        ```sh
-        yarn dev
-        ```
-      </Fragment>
-    </PackageManagerTabs>
+    ```sh
+    npx vite
+    ```
+
+    With the sample handler, open `/hello` to see the local request ID:
+
+    ```json
+    { "pathname": "/hello", "id": "local-dev" }
+    ```
 
 </Steps>
 
+Stop the development server before you [build and deploy to Vercel](/deploy/vercel/).
+
 ## Options
 
-The Vercel adapter accepts [output related options](/outputs/). It also accepts the following:
+In `vercel()`, set [`output`](/configuration/#output) to `"server"`, `"static"`, or `"hybrid"`. To generate pages at build time, also set [`prerender`](/configuration/#prerender).
 
 ### `handlerEntrypoint`
 
-<p>**Type:** `string | URL`</p>
+**Type:** [`string | URL`](/configuration/#entrypoint-formats) (required)
 
-Specifies what module should be used. It accepts:
+Specify the module that handles requests. Its default export must be an object with a `fetch(request)` method.
 
-- Paths relative to Vite's root: `./src/handler.ts`.
-- Absolute paths: `/foo/handler.ts`.
-- Package specifiers: `@my-pkg/handler`.
-- URLs: `new URL("./src/handler.ts", import.meta.url)`.
+### `requestLoggingLevel`
 
-```js title="vite.config.js" {7}
-import vercel from "@vite-deploy/vercel";
-import { defineConfig } from "vite";
+To turn off local request logs, set [`requestLoggingLevel`](/configuration/#requestlogginglevel) to `"silent"`.
 
-export default defineConfig({
-    plugins: [vercel({
-        // ...
-        handlerEntrypoint: "./src/handler.ts",
-    })]
-});
-```
+## Read request headers and environment variables
 
-The module must return a `ExportedHandler`, which handles requests:
+Use `request.headers` to read [Vercel request headers](https://vercel.com/docs/headers/request-headers). During development and preview, the adapter supplies sample values for missing headers such as `x-vercel-id` and `x-vercel-ip-country`.
+
+To read system environment variables in a deployed function, install [`@vercel/functions`](https://vercel.com/docs/functions/functions-api-reference/vercel-functions-package) as a production dependency:
+
+<PackageManagerTabs>
+  <Fragment slot="npm">
+    ```sh
+    npm install @vercel/functions
+    ```
+  </Fragment>
+  <Fragment slot="pnpm">
+    ```sh
+    pnpm add @vercel/functions
+    ```
+  </Fragment>
+  <Fragment slot="yarn">
+    ```sh
+    yarn add @vercel/functions
+    ```
+  </Fragment>
+</PackageManagerTabs>
+
+To return the region where the function runs, replace the sample handler with this code:
 
 ```ts title="src/handler.ts"
+import { getEnv } from "@vercel/functions";
 import type { ExportedHandler } from "@vite-deploy/vercel";
 
 export default {
-  fetch(request) {
-    const url = new URL(request.url);
-    return new Response(`Running ${url.pathname} in ${navigator.userAgent}!`);
+  fetch() {
+    return Response.json({ region: getEnv().VERCEL_REGION ?? "unknown" });
   },
 } satisfies ExportedHandler;
 ```
 
-### `requestLoggingLevel`
-
-<p>
-**Type:** `"silent" | "info" | undefined`<br />
-**Default:** `"info"`
-</p>
-
-Specifies if requests are logged in the terminal. It can be disabled if you already handle logging at runtime:
-
-```js title="vite.config.js" {7}
-import vercel from "@vite-deploy/vercel";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-  plugins: [vercel({
-    // ...
-    requestLoggingLevel: "silent"
-  })]
-});
-```
-
-## Context
-
-You can access [Vercel-specific context](https://vercel.com/docs/functions/functions-api-reference/vercel-functions-package#helper-methods-non-next.js-usage-or-older-next.js-versions) through the `@vercel/functions` package:
-
-1. Add `@vercel/functions` to your project's dependencies using your preferred package manager: 
-
-    <PackageManagerTabs>
-      <Fragment slot="npm">
-        ```sh
-        npm install @vercel/functions
-        ```
-      </Fragment>
-      <Fragment slot="pnpm">
-        ```sh
-        pnpm add @vercel/functions
-        ```
-      </Fragment>
-      <Fragment slot="yarn">
-        ```sh
-        yarn add @vercel/functions
-        ```
-      </Fragment>
-    </PackageManagerTabs>
-
-2. Import the package:
-
-    ```ts title="src/handler.ts" {1,6}
-    import type { ExportedHandler } from "@vite-deploy/vercel";
-    import { getEnv } from "@vercel/functions";
-
-    export default {
-      fetch(request) {
-        const { VERCEL_REGION } = getEnv();
-        const url = new URL(request.url);
-        return new Response(`Running ${url.pathname} in ${navigator.userAgent}!`);
-      },
-    } satisfies ExportedHandler;
-    ```
-
 ## Static assets
 
-Static assets work out of the box. The adapter injects a header to cache assets under [`build.assetsDir`](https://vite.dev/config/build-options#build-assetsdir).
+Vercel serves a file if it matches the request path. For server and hybrid builds, Vercel sends other requests to your function and lets browsers cache files in [`build.assetsDir`](https://vite.dev/config/build-options#build-assetsdir) for a year.

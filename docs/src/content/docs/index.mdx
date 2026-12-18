@@ -1,37 +1,37 @@
 ---
-title: Deploy your Vite project anywhere
+title: Deploy your Vite app
+description: Build your app for Cloudflare Workers, Netlify, Vercel, or your own server with Vite Deploy.
 template: splash
 hero:
-  tagline: The minimal primitive for shipping Vite apps to Cloudflare, Netlify, Vercel, Node servers and more. Statically, on-demand, or both.
+  tagline: Use the Vite plugin for your host to generate static pages, handle requests on the server, or do both.
   image:
     light: ../../assets/vite-deploy-icon.svg
     dark: ../../assets/vite-deploy-icon-dark.svg
   actions:
-    - text: Get started
+    - text: Try a starter
       link: /quick-start/
       icon: rocket
-    - text: GitHub
-      link: https://github.com/web-runes/vite-deploy
-      icon: github
-      external: true
+    - text: Choose an adapter
+      link: /adapters/
+      icon: right-arrow
       variant: secondary
 ---
 
 import { Card, CardGrid } from "@astrojs/starlight/components";
 
-## Features
+## Explore Vite Deploy
 
 <CardGrid>
-  <Card title="Every major host" icon="rocket">
-    Dedicated [adapters](/adapters/) for Cloudflare, Netlify, and Vercel. The [Node adapter](/adapters/node/) covers Node, [Deno](/deploy/deno/), and [Bun](/deploy/bun/).
+  <Card title="Choose where to deploy" icon="rocket">
+    [Deploy to Cloudflare Workers, Netlify, or Vercel](/deploy/). To run your own server, use [Node.js](/deploy/node/), [Bun](/deploy/bun/), or [Deno](/deploy/deno/).
   </Card>
-  <Card title="Static, server, or hybrid" icon="document">
-    Prerender at build time, render on-demand at request time, or [mix both](/outputs/) in the same project.
+  <Card title="Choose when to render each page" icon="document">
+    You can [prerender your home page](/prerendering/) and render a dashboard for each signed-in user. [Compare output modes](/outputs/) to choose which pages to generate at build time.
   </Card>
-  <Card title="Built on web standards" icon="setting">
-    Write a `fetch` handler once, run it everywhere. Works with [Hono](/integrate-with/hono/), [Express](/integrate-with/express/), [TanStack Start](/integrate-with/tanstack-start/) and more.
+  <Card title="Keep your existing routes" icon="setting">
+    Write a `fetch` handler or use the one your framework provides. See the guides for [Hono](/integrate-with/hono/), [Express](/integrate-with/express/), and [TanStack Start](/integrate-with/tanstack-start/).
   </Card>
-  <Card title="Open source" icon="github">
-    MIT-licensed and community-driven. [Star us, file issues, send PRs](https://github.com/web-runes/vite-deploy).
+  <Card title="Contribute on GitHub" icon="github">
+    Vite Deploy is open source under the MIT license. [Browse the source code](https://github.com/web-runes/vite-deploy) or [report an issue](https://github.com/web-runes/vite-deploy/issues) on GitHub.
   </Card>
 </CardGrid>

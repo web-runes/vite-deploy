@@ -1,11 +1,14 @@
 ---
-title: Overview
+title: Choose an adapter
+description: Choose a Vite plugin for Cloudflare Workers, Netlify, Vercel, or your own server.
 sidebar:
-    order: 0
+  order: 0
 ---
 
 import EntriesList from "../../../components/EntriesList.astro"
 
-Vite Deploy ships the following adapters:
+An adapter is a Vite plugin that packages your app for a specific host. Use one adapter per build. Each adapter supports [static, server, and hybrid output](/outputs/).
 
 <EntriesList directory="adapters" />
+
+To try an adapter before adding it to your project, [run a starter locally](/quick-start/#new-project). If you've already installed an adapter, [configure the build](/configuration/) or [deploy your app](/deploy/).

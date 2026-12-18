@@ -1,56 +1,79 @@
 ---
 title: Hono
+description: Use a Hono app as the request handler on any supported host.
 ---
 
-[Hono](https://hono.dev/) is a fast and lightweight web application framework, built on Web Standards.
+import PackageManagerTabs from "../../../components/PackageManagerTabs.astro"
 
-## Fetch handler
+A [Hono](https://hono.dev/) app already has a `fetch` method. To use your existing routes with Vite Deploy, make the app the default export of your handler module.
 
-Hono is compatible out of the box with `fetch` handlers (like on Cloudflare, Netlify, Vercel or Node):
+## Export your Hono app
 
-```ts title="src/handler.ts" {8}
-import type { ExportedHandler } from "@vite-deploy/netlify";
+Start with a [Vite Deploy starter](/quick-start/#new-project) or [add an adapter](/adapters/) to your project. If you haven't installed Hono, run the following command in the project root:
+
+<PackageManagerTabs>
+  <Fragment slot="npm">
+    ```sh
+    npm install hono
+    ```
+  </Fragment>
+  <Fragment slot="pnpm">
+    ```sh
+    pnpm add hono
+    ```
+  </Fragment>
+  <Fragment slot="yarn">
+    ```sh
+    yarn add hono
+    ```
+  </Fragment>
+</PackageManagerTabs>
+
+Replace the sample handler in the file for your host:
+
+- **Cloudflare Workers:** Use `src/worker.ts` or the file you specified in [`worker.entrypoint`](/adapters/cloudflare/#worker-entrypoint).
+- **Netlify, Node.js, and Vercel:** Use `src/handler.ts` or the file you specified in [`handlerEntrypoint`](/configuration/#handlerentrypoint).
+
+This example serves an HTML page at `/` and a text response at `/hello`:
+
+```ts title="src/handler.ts"
 import { Hono } from "hono";
 
 const app = new Hono();
 
-// ...
+app.get("/", (c) => c.html("<h1>Home</h1>"));
+app.get("/hello", (c) => c.text("Hello from Hono"));
 
-export default app satisfies ExportedHandler;
+export default app;
 ```
 
-## Node handler
+## Run Hono on Node.js
 
-If you want to use Hono with a Node handler, you will need to convert the `fetch` handler to a Node handler. We recommend [`srvx`](https://srvx.h3.dev/):
+For server and hybrid builds, keep the [Node.js production server](/adapters/node/#manual-install) in `src/server.ts`. It converts `app.fetch` to a Node.js request listener. Start the server only in this module so that importing `src/handler.ts` doesn't open a second port.
 
-```ts title="src/server.ts" {4,5,16}
-import * as http from "node:http";
-import { fileURLToPath } from "node:url";
-import sirv from "sirv";
-import { toNodeHandler } from "srvx/node";
-import mod from "./handler";
+## Verify the routes
 
-const server = http.createServer((req, res) =>
-	sirv(fileURLToPath(new URL("../client/", import.meta.url)), {
-		setHeaders: (res, pathname) => {
-			if (pathname.startsWith("/assets/")) {
-				res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-			}
-		},
-	})(req, res, () => {
-		// @ts-expect-error
-		toNodeHandler(mod.fetch)(req, res);
-	}),
-);
+1. Start the development server:
 
-server.listen(3000, () => {
-	console.log("Ready at http://localhost:3000");
-});
-```
+   ```sh
+   npx vite
+   ```
+
+2. Check that `/` displays **Home** and `/hello` returns `Hello from Hono`. Press `Ctrl+C` to stop the server.
+3. Build your app and start the preview server:
+
+   ```sh
+   npx vite build
+   npx vite preview
+   ```
+
+4. Check both paths at the preview URL.
+
+To serve `/` as a file and handle `/hello` on each request, [list only the home page for prerendering](/prerendering/#list-the-paths-to-prerender) and configure hybrid output. Keep your Hono handler.
 
 ## Examples
 
-- [Cloudflare and Hono](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-hono)
-- [Netlify and Hono](https://github.com/web-runes/vite-deploy/tree/main/examples/netlify-hono)
-- [Node and Hono](https://github.com/web-runes/vite-deploy/tree/main/examples/node-hono)
-- [Vercel and Hono](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-hono)
+- [Cloudflare Workers](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-hono)
+- [Netlify](https://github.com/web-runes/vite-deploy/tree/main/examples/netlify-hono)
+- [Node.js](https://github.com/web-runes/vite-deploy/tree/main/examples/node-hono)
+- [Vercel](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-hono)

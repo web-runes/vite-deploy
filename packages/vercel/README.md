@@ -1,9 +1,11 @@
 # `@vite-deploy/vercel`
 
-This adapter allows you to deploy your Vite project to [Vercel](https://vercel.com/). Learn how in our [Vercel deployment guide](https://vite-deploy.web-runes.dev/deploy/vercel/).
+Use the Vercel adapter to publish static files and run your Vite app's request handler as a Node.js function.
 
-To get started, visit [the documentation](https://vite-deploy.web-runes.dev/adapters/vercel/).
+- [Install and configure the Vercel adapter](https://vite-deploy.web-runes.dev/adapters/vercel/)
+- [Read Vercel request headers and environment variables](https://vite-deploy.web-runes.dev/adapters/vercel/#read-request-headers-and-environment-variables)
+- [Build, preview, and deploy to Vercel](https://vite-deploy.web-runes.dev/deploy/vercel/)
 
-## Licensing
+## License
 
-[MIT Licensed](https://github.com/web-runes/vite-deploy/blob/main/LICENSE). Made with ❤️ by [Florian Lefebvre](https://github.com/florian-lefebvre).
+Vite Deploy is a project by [Florian Lefebvre](https://github.com/florian-lefebvre) under the [MIT license](https://github.com/web-runes/vite-deploy/blob/main/LICENSE).

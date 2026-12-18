@@ -1,9 +1,10 @@
 # `@vite-deploy/cloudflare`
 
-This adapter allows you to deploy your Vite project to [Cloudflare](https://www.cloudflare.com/). Learn how in our [Cloudflare Workers deployment guide](https://vite-deploy.web-runes.dev/deploy/cloudflare-workers/).
+Use the Cloudflare adapter to build your Vite app for Cloudflare Workers.
 
-To get started, visit [the documentation](https://vite-deploy.web-runes.dev/adapters/cloudflare/).
+- [Install and configure the Cloudflare adapter](https://vite-deploy.web-runes.dev/adapters/cloudflare/)
+- [Build, preview, and deploy to Cloudflare Workers](https://vite-deploy.web-runes.dev/deploy/cloudflare-workers/)
 
-## Licensing
+## License
 
-[MIT Licensed](https://github.com/web-runes/vite-deploy/blob/main/LICENSE). Made with ❤️ by [Florian Lefebvre](https://github.com/florian-lefebvre).
+Vite Deploy is a project by [Florian Lefebvre](https://github.com/florian-lefebvre) under the [MIT license](https://github.com/web-runes/vite-deploy/blob/main/LICENSE).

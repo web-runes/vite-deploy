@@ -1,9 +1,11 @@
 # `@vite-deploy/node`
 
-This adapter allows you to deploy your Vite project to hosts which support [Node.js](https://nodejs.org/en/) (and more), as well as prerender your project to get pure static files. Learn how in our [Node deployment guide](https://vite-deploy.web-runes.dev/deploy/deploy/node/).
+Use the Node adapter to run your Vite app on your own HTTP server or build a static site.
 
-To get started, visit [the documentation](https://vite-deploy.web-runes.dev/adapters/node/).
+- [Install and configure the Node adapter](https://vite-deploy.web-runes.dev/adapters/node/)
+- Run the server on [Node.js](https://vite-deploy.web-runes.dev/deploy/node/), [Bun](https://vite-deploy.web-runes.dev/deploy/bun/), or [Deno](https://vite-deploy.web-runes.dev/deploy/deno/)
+- [Publish a static site](https://vite-deploy.web-runes.dev/deploy/node/#static-sites)
 
-## Licensing
+## License
 
-[MIT Licensed](https://github.com/web-runes/vite-deploy/blob/main/LICENSE). Made with ❤️ by [Florian Lefebvre](https://github.com/florian-lefebvre).
+Vite Deploy is a project by [Florian Lefebvre](https://github.com/florian-lefebvre) under the [MIT license](https://github.com/web-runes/vite-deploy/blob/main/LICENSE).
