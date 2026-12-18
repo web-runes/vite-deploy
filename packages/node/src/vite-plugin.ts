@@ -1,5 +1,6 @@
 import { rm } from "node:fs/promises";
-import { join } from "node:path";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import {
 	createBuildPlugin,
 	createHandlerPlugin,
@@ -99,7 +100,7 @@ export function node({
 			getDevMod: ({ serverEnvironment }) =>
 				serverEnvironment.runner.import(HANDLER_ENTRYPOINT_VIRTUAL_MODULE),
 			getPreviewMod: ({ outputDir }) =>
-				import(join(outputDir, `${HANDLER_INPUT}.mjs`)),
+				import(pathToFileURL(resolve(outputDir, `${HANDLER_INPUT}.mjs`)).href),
 			onRequest: async ({ req, res, mod: unsafeMod }) => {
 				const mod = validateMod(unsafeMod);
 
@@ -139,7 +140,7 @@ export function node({
 
 				// Clear server bundle
 				await rm(
-					join(
+					resolve(
 						serverEnvironment.config.root,
 						serverEnvironment.config.build.outDir,
 					),

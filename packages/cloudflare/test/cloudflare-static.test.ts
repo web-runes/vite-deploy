@@ -8,8 +8,10 @@ import {
 	type ServerHandle,
 	startServer,
 } from "@vite-deploy/internal-helpers/test";
+import { workerOutputDir } from "./output.ts";
 
 const cwd = exampleDir("cloudflare-static");
+const outputDir = workerOutputDir(cwd);
 
 describe("cloudflare-static", () => {
 	describe("dev", () => {
@@ -37,17 +39,16 @@ describe("cloudflare-static", () => {
 		before(async () => runBuild(cwd));
 
 		it("prerenders / to client output", () => {
-			const indexPath = join(cwd, "dist/client/index.html");
+			const indexPath = join(outputDir, "assets/index.html");
 			assert.ok(existsSync(indexPath));
 			assert.match(readFileSync(indexPath, "utf8"), /<div>foo<\/div>/);
 		});
 
-		it("emits assets-only wrangler config (no server entry)", () => {
-			const wranglerPath = join(cwd, "dist/server/wrangler.json");
-			assert.ok(existsSync(wranglerPath));
-			const cfg = JSON.parse(readFileSync(wranglerPath, "utf8"));
-			assert.equal(cfg.main, undefined);
-			assert.ok(!existsSync(join(cwd, "dist/server/index.mjs")));
+		it("emits an assets-only Worker without a bundle", () => {
+			const configPath = join(outputDir, "worker.config.json");
+			const config = JSON.parse(readFileSync(configPath, "utf8"));
+			assert.equal(config.manifest, undefined);
+			assert.ok(!existsSync(join(outputDir, "bundle")));
 		});
 	});
 

@@ -14,46 +14,41 @@ Cloudflare recommends using Cloudflare Workers for new projects. For existing Pa
 
 ## Prerequisites
 
-To get started, you will need:
+- A Cloudflare account.
+- A Vite project with the [Cloudflare adapter and the `cf` CLI](/adapters/cloudflare/#installation).
 
-- A Cloudflare account. If you don't already have one, you can create a free Cloudflare account during the process.
-
-## Cloudflare Workers
-
-### How to deploy with Wrangler
+## Deploy with the Cloudflare CLI
 
 <Steps>
-1. Install [Wrangler CLI](https://developers.cloudflare.com/workers/wrangler/get-started/):
+1. Build your project. The Cloudflare Vite plugin writes the deployment files to `.cloudflare/output/`.
 
     ```bash
-    npm install wrangler@latest --save-dev
+    npx vite build
     ```
 
-2. Follow the [Cloudflare adapter guide](/adapters/cloudflare/#installation):
-
-3. Preview your project locally with Wrangler:
+2. Preview the build locally:
 
     ```bash
-    npx vite build && npx wrangler dev
+    npx vite preview
     ```
 
-4. Deploy using `npx wrangler deploy`:
+3. Stop the preview server and deploy the build you tested:
 
     ```bash
-    npx vite build && npx wrangler deploy
+    npx cf deploy --prebuilt
     ```
 </Steps>
 
-After your assets are uploaded, Wrangler will give you a preview URL to inspect your site.
+To check the deployment files without uploading them, run `npx cf deploy --prebuilt --dry-run`.
 
-### How to deploy with CI/CD
+## Deploy with CI/CD
 
 You can also use a CI/CD system such as [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) to automatically build and deploy your site on push. 
 
 If you're using Workers Builds:
 
 <Steps>
-1. Follow Steps 1-3 from the Wrangler section above.
+1. [Build and preview your project locally](#deploy-with-the-cloudflare-cli).
 
 2. Log in to the [Cloudflare dashboard](https://dash.cloudflare.com/) and navigate to `Compute > Workers & Pages`. Select `Create application`.
 
@@ -61,7 +56,7 @@ If you're using Workers Builds:
 
 4. Configure your project with:
     - Build command: `npx vite build`
-    - Deploy command: `npx wrangler deploy`
+    - Deploy command: `npx cf deploy --prebuilt`
     
 5. Click `Save and Deploy`. You can now preview your Worker at its provided `workers.dev` subdomain.
 </Steps>
@@ -70,16 +65,7 @@ If you're using Workers Builds:
 
 ### 404 behavior
 
-For Workers projects, you will need to set `not_found_handling` if you want to serve a custom 404 page. You can read more about this in the [Routing behavior section](https://developers.cloudflare.com/workers/static-assets/#routing-behavior) of Cloudflare's documentation.
-
-```jsonc title="wrangler.jsonc"
-{
-  "assets": {
-    "directory": "./dist",
-    "not_found_handling": "404-page"
-  }
-}
-```
+To serve a custom `404.html` page for unmatched asset requests, set `worker.assets.notFoundHandling` to `"404-page"` in `cloudflare.config.ts`. See Cloudflare's [routing behavior](https://developers.cloudflare.com/workers/static-assets/#routing-behavior).
 
 ### Client-side hydration
 
@@ -97,6 +83,7 @@ If you are building a project that is using on-demand rendering with [the Cloudf
 
 ## Examples
 
+- [Cloudflare and Express](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-express)
 - [Cloudflare and Hono](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-hono)
 - [Cloudflare with hybrid output](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-hybrid)
 - [Cloudflare with server output](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-server)

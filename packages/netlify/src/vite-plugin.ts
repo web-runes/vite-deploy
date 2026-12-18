@@ -1,5 +1,6 @@
 import { rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import type { Context } from "@netlify/functions";
 import netlifyPlugin from "@netlify/vite-plugin";
 import {
@@ -129,7 +130,9 @@ export function netlify({
 				serverEnvironment.runner.import(HANDLER_ENTRYPOINT_VIRTUAL_MODULE),
 			getPreviewMod: async ({ outputDir }) => {
 				// The production handler exports a default function instead of a `Fetchable`, normalize
-				const mod = await import(join(outputDir, `${MAIN_INPUT}.mjs`));
+				const mod = await import(
+					pathToFileURL(resolve(outputDir, `${MAIN_INPUT}.mjs`)).href
+				);
 				return {
 					default: {
 						fetch: mod.default,
@@ -276,8 +279,8 @@ export function netlify({
 		}),
 		createPrerenderPlugin({
 			userOptions,
-			onBuildDone: async ({ output, serverEnvironment }) => {
-				const serverOutDir = join(
+			onBuildDone: async ({ output, serverEnvironment, clientEnvironment }) => {
+				const serverOutDir = resolve(
 					serverEnvironment.config.root,
 					serverEnvironment.config.build.outDir,
 				);
@@ -292,11 +295,11 @@ export function netlify({
 				}
 
 				await writeFile(
-					join(serverOutDir, "../config.json"),
+					resolve(serverOutDir, "../config.json"),
 					JSON.stringify({
 						headers: [
 							{
-								for: `/${serverEnvironment.config.build.assetsDir}/*`,
+								for: `/${clientEnvironment.config.build.assetsDir}/*`,
 								values: {
 									"Cache-Control": "public, max-age=31536000, immutable",
 								},
