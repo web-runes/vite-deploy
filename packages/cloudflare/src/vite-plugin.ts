@@ -1,55 +1,43 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, resolve } from "node:path";
 import { cloudflare as cloudflarePlugin } from "@cloudflare/vite-plugin";
 import {
 	createPrerenderPlugin,
 	VITE_ENVIRONMENT_NAMES,
 } from "@vite-deploy/internal-helpers";
 import type { Plugin } from "vite";
-import packageJson from "../package.json" with { type: "json" };
 import type { Options } from "./types.js";
-
-const PACKAGE_NAME = packageJson.name;
 
 export function cloudflare({ config, ...userOptions }: Options): Array<Plugin> {
 	return [
 		...cloudflarePlugin({
+			inspectorPort: process.env.CLOUDFLARE_VITE_BUILD ? 0 : undefined,
 			...config,
 			viteEnvironment: { name: VITE_ENVIRONMENT_NAMES.server },
 		}),
 		createPrerenderPlugin({
 			userOptions,
-			// May be handled ootb by https://github.com/cloudflare/workers-sdk/pull/12788
 			onBuildDone: async ({ output, serverEnvironment, clientEnvironment }) => {
 				if (output === "static") {
-					// Clear server bundle but keep the wrangler config. Needs removing the main field
-					// to indicate as an assets-only worker
-					const serverOutDir = join(
+					const bundleDir = resolve(
 						serverEnvironment.config.root,
 						serverEnvironment.config.build.outDir,
 					);
-					const wranglerPath = join(serverOutDir, "wrangler.json");
-					const wranglerConfig = JSON.parse(
-						await readFile(wranglerPath, "utf-8"),
-					);
-					wranglerConfig.main = undefined;
-					await rm(serverOutDir, { force: true, recursive: true });
-					await mkdir(serverOutDir, { recursive: true });
-					await writeFile(
-						wranglerPath,
-						JSON.stringify(wranglerConfig),
-						"utf-8",
-					);
+					const configPath = resolve(dirname(bundleDir), "worker.config.json");
+					const worker = JSON.parse(await readFile(configPath, "utf-8"));
+					worker.manifest = undefined;
+					await rm(bundleDir, { force: true, recursive: true });
+					await writeFile(configPath, JSON.stringify(worker));
 					return;
 				}
 
 				// Inject headers
-				const headersPath = join(
+				const headersPath = resolve(
 					clientEnvironment.config.root,
 					clientEnvironment.config.build.outDir,
 					"_headers",
 				);
-				const rule = `/${serverEnvironment.config.build.assetsDir}/*`;
+				const rule = `/${clientEnvironment.config.build.assetsDir}/*`;
 				let headers = "";
 				try {
 					headers = await readFile(headersPath, "utf-8");
@@ -63,21 +51,9 @@ export function cloudflare({ config, ...userOptions }: Options): Array<Plugin> {
 					return;
 				}
 				headers += `\n${rule}\n  Cache-Control: public, max-age=31536000, immutable\n`;
+				await mkdir(dirname(headersPath), { recursive: true });
 				await writeFile(headersPath, headers.trim(), "utf-8");
 			},
 		}),
-		{
-			name: `${PACKAGE_NAME}:config`,
-			sharedDuringBuild: true,
-			configEnvironment(name) {
-				if (name === VITE_ENVIRONMENT_NAMES.server) {
-					return {
-						build: {
-							outDir: "dist/server",
-						},
-					};
-				}
-			},
-		},
 	];
 }

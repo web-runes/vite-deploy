@@ -2,29 +2,56 @@
 title: Express
 ---
 
+import PackageManagerTabs from "../../../components/PackageManagerTabs.astro"
+
 [Express](https://expressjs.com/) is a fast, unopinionated, minimalist web framework for Node.js.
 
 ## Fetch handler
 
-If you want to use Express with a `fetch` handler (like on Cloudflare, Netlify or Vercel), you will need to convert the Node handler to a `fetch` handler. We recommend [`srvx`](https://srvx.h3.dev/):
+On Cloudflare Workers, Netlify, and Vercel, use [`toFetchHandler` from `srvx`](https://srvx.h3.dev/) to convert your Express app to a `fetch` handler.
 
-```ts title="src/handler.ts" {3, 10}
-import type { ExportedHandler } from "@vite-deploy/netlify";
+<PackageManagerTabs>
+  <Fragment slot="npm">
+    ```sh
+    npm install express srvx
+    ```
+  </Fragment>
+  <Fragment slot="pnpm">
+    ```sh
+    pnpm add express srvx
+    ```
+  </Fragment>
+  <Fragment slot="yarn">
+    ```sh
+    yarn add express srvx
+    ```
+  </Fragment>
+</PackageManagerTabs>
+
+For TypeScript, also install `@types/express` as a development dependency.
+
+### Cloudflare Workers
+
+Enable [`nodejs_compat`](/adapters/cloudflare/#nodejs-compatibility) in `cloudflare.config.ts`. In your Worker entrypoint, export the converted handler using the generated `ExportedHandler<Env>` type:
+
+```ts title="src/worker.ts" {2, 9}
 import express from "express";
 import { toFetchHandler } from "srvx/node";
 
 const app = express();
 
-// ...
+app.get("/", (_req, res) => res.send("Hello from Express!"));
 
 export default {
   fetch: toFetchHandler(app),
-} satisfies ExportedHandler;
+} satisfies ExportedHandler<Env>;
 ```
 
-:::caution[Cloudflare support]
-Some Node APIs are [missing in `workerd`](https://github.com/cloudflare/workerd/issues/6673), preventing the use of of this technique. If you know a way, let us know!
-:::
+For local development, prerendering, and preview, `srvx` needs `workerd` 1.20261216.1 or later for [`ServerResponse.assignSocket()`](https://github.com/cloudflare/workerd/issues/6673). If you see `The assignSocket method is not implemented`, update `@cloudflare/vite-plugin` to 2.2.0 or later in your lockfile.
+
+### Netlify and Vercel
+
+Export the same handler from `src/handler.ts`. Import `ExportedHandler` from `@vite-deploy/netlify` or `@vite-deploy/vercel` and use `satisfies ExportedHandler` without the `Env` type argument.
 
 ## Node handler
 
@@ -46,6 +73,7 @@ export default {
 
 ## Examples
 
+- [Cloudflare and Express](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-express)
 - [Netlify and Express](https://github.com/web-runes/vite-deploy/tree/main/examples/netlify-express)
 - [Node and Express](https://github.com/web-runes/vite-deploy/tree/main/examples/node-express)
 - [Vercel and Express](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-express)

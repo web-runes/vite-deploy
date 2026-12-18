@@ -23,6 +23,5 @@ dist-ssr
 *.sln
 *.sw?
 
-.wrangler
+.cloudflare
 .dev.vars*
-worker-configuration.d.ts

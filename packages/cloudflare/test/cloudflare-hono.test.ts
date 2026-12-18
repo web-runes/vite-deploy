@@ -8,8 +8,10 @@ import {
 	type ServerHandle,
 	startServer,
 } from "@vite-deploy/internal-helpers/test";
+import { assertWorkerBundle, workerOutputDir } from "./output.ts";
 
 const cwd = exampleDir("cloudflare-hono");
+const outputDir = workerOutputDir(cwd);
 
 describe("cloudflare-hono", () => {
 	describe("dev", () => {
@@ -37,14 +39,13 @@ describe("cloudflare-hono", () => {
 		before(async () => runBuild(cwd));
 
 		it("prerenders / to client output", () => {
-			const indexPath = join(cwd, "dist/client/index.html");
+			const indexPath = join(outputDir, "assets/index.html");
 			assert.ok(existsSync(indexPath));
 			assert.match(readFileSync(indexPath, "utf8"), /<div>foo<\/div>/);
 		});
 
 		it("emits server worker for dynamic routes", () => {
-			assert.ok(existsSync(join(cwd, "dist/server/index.mjs")));
-			assert.ok(existsSync(join(cwd, "dist/server/wrangler.json")));
+			assertWorkerBundle(outputDir);
 		});
 	});
 

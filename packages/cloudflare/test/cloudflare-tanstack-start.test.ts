@@ -8,8 +8,10 @@ import {
 	type ServerHandle,
 	startServer,
 } from "@vite-deploy/internal-helpers/test";
+import { assertWorkerBundle, workerOutputDir } from "./output.ts";
 
 const cwd = exampleDir("cloudflare-tanstack-start");
+const outputDir = workerOutputDir(cwd);
 
 describe("cloudflare-tanstack-start", () => {
 	describe("dev", () => {
@@ -40,18 +42,17 @@ describe("cloudflare-tanstack-start", () => {
 		before(async () => runBuild(cwd));
 
 		it("prerenders / to client output", () => {
-			const indexPath = join(cwd, "dist/client/index.html");
+			const indexPath = join(outputDir, "assets/index.html");
 			assert.ok(existsSync(indexPath));
 			assert.match(readFileSync(indexPath, "utf8"), /Welcome Home!!!/);
 		});
 
 		it("emits hashed client assets", () => {
-			assert.ok(existsSync(join(cwd, "dist/client/assets")));
+			assert.ok(existsSync(join(outputDir, "assets/assets")));
 		});
 
 		it("emits server worker for dynamic routes", () => {
-			assert.ok(existsSync(join(cwd, "dist/server/index.mjs")));
-			assert.ok(existsSync(join(cwd, "dist/server/wrangler.json")));
+			assertWorkerBundle(outputDir);
 		});
 	});
 

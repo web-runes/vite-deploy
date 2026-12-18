@@ -6,8 +6,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build && tsc --noEmit",
-		"preview": "vite preview",
-		"cf-typegen": "wrangler types"
+		"preview": "vite preview"
 	},
 	"dependencies": {
 		"@tanstack/react-router": "^1.170.46",
@@ -25,9 +24,9 @@
 		"@types/react-dom": "^19.3.0",
 		"@vite-deploy/cloudflare": "^0.1.1",
 		"@vitejs/plugin-react": "^6.3.0",
+		"cf": "^1.1.0",
 		"tailwindcss": "^4.3.5",
 		"typescript": "^7.0.2",
-		"vite": "^8.4.0",
-		"wrangler": "^4.169.1"
+		"vite": "^8.4.0"
 	}
 }

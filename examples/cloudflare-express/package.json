@@ -1,0 +1,22 @@
+{
+	"name": "@example/cloudflare-express",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build && tsc",
+		"preview": "vite preview"
+	},
+	"dependencies": {
+		"express": "^5.3.0",
+		"srvx": "^1.0.8"
+	},
+	"devDependencies": {
+		"@types/express": "^5.0.6",
+		"@vite-deploy/cloudflare": "^0.1.1",
+		"cf": "^1.1.0",
+		"typescript": "7.0.2",
+		"vite": "^8.4.0"
+	}
+}

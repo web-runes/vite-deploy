@@ -1,5 +1,6 @@
 import { rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import {
 	createBuildPlugin,
 	createHandlerPlugin,
@@ -100,7 +101,7 @@ export function vercel({
 			getDevMod: ({ serverEnvironment }) =>
 				serverEnvironment.runner.import(ENTRYPOINT_VIRTUAL_MODULE),
 			getPreviewMod: ({ outputDir }) =>
-				import(join(outputDir, `${MAIN_INPUT}.mjs`)),
+				import(pathToFileURL(resolve(outputDir, `${MAIN_INPUT}.mjs`)).href),
 			onRequest: async ({ req, res, mod: unsafeMod }) => {
 				const mod = validateMod(unsafeMod);
 
@@ -135,8 +136,8 @@ export function vercel({
 		}),
 		createPrerenderPlugin({
 			userOptions,
-			onBuildDone: async ({ output, serverEnvironment }) => {
-				const serverOutDir = join(
+			onBuildDone: async ({ output, serverEnvironment, clientEnvironment }) => {
+				const serverOutDir = resolve(
 					serverEnvironment.config.root,
 					serverEnvironment.config.build.outDir,
 				);
@@ -151,7 +152,7 @@ export function vercel({
 				}
 
 				await writeFile(
-					join(serverOutDir, "../../config.json"),
+					resolve(serverOutDir, "../../config.json"),
 					JSON.stringify({
 						version: 3,
 						framework: {
@@ -162,7 +163,7 @@ export function vercel({
 								handle: "filesystem",
 							},
 							{
-								src: `^/${serverEnvironment.config.build.assetsDir}/(.*)$`,
+								src: `^/${clientEnvironment.config.build.assetsDir}/(.*)$`,
 								headers: {
 									"Cache-Control": "public, max-age=31536000, immutable",
 								},
@@ -178,7 +179,7 @@ export function vercel({
 				);
 
 				await writeFile(
-					join(serverOutDir, ".vc-config.json"),
+					resolve(serverOutDir, ".vc-config.json"),
 					JSON.stringify({
 						runtime: getRuntime({
 							nodeVersion: process.version,

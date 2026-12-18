@@ -1,7 +1,8 @@
 // Source: https://github.com/TanStack/router/blob/7fa0f39cabf4407aa1cb99e369566e8ea85554a2/packages/start-plugin-core/src/vite/prerender.ts
 
 import { mkdir, rm, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname, isAbsolute, join, resolve, sep } from "node:path";
+import { pathToFileURL } from "node:url";
 import { styleText } from "node:util";
 import {
 	type BuildEnvironment,
@@ -140,12 +141,14 @@ export function createPrerenderPlugin({
 			// We can't just use build.emptyOutDir because it wouldn't necessarily run
 			// when changing the output mode. Instead we try clearing the parent folder
 			// if it's not the project root (eg. /dist/client => /dist/)
+			const root = resolve(config.root);
 			for (const environment of Object.values(config.environments)) {
-				const candidate = dirname(join(config.root, environment.build.outDir));
-				if (candidate === config.root) {
+				if (isAbsolute(environment.build.outDir)) continue;
+				const candidate = dirname(resolve(root, environment.build.outDir));
+				if (!candidate.startsWith(`${root}${sep}`)) {
 					continue;
 				}
-				await rm(dirname(join(config.root, environment.build.outDir)), {
+				await rm(candidate, {
 					force: true,
 					recursive: true,
 				});
@@ -174,13 +177,17 @@ export function createPrerenderPlugin({
 					return;
 				}
 
+				const serverOutDir = resolve(
+					serverEnvironment.config.root,
+					serverEnvironment.config.build.outDir,
+				);
 				if (userOptions.prerender) {
+					const clientOutDir = resolve(
+						clientEnvironment.config.root,
+						clientEnvironment.config.build.outDir,
+					);
 					const prerenderEntrypointMod = await import(
-						join(
-							serverEnvironment.config.root,
-							serverEnvironment.config.build.outDir,
-							`${PRERENDER_INPUT}.mjs`,
-						)
+						pathToFileURL(join(serverOutDir, `${PRERENDER_INPUT}.mjs`)).href
 					);
 					// TODO: consider allow generators so that prerendering some routes
 					// can discover more routes. or a context based API like ctx.enqueue(...urls)
@@ -242,11 +249,7 @@ export function createPrerenderPlugin({
 
 						const html = await res.text();
 
-						const filepath = join(
-							clientEnvironment.config.root,
-							clientEnvironment.config.build.outDir,
-							filename,
-						);
+						const filepath = join(clientOutDir, filename);
 
 						await mkdir(dirname(filepath), { recursive: true });
 						await writeFile(filepath, html);
@@ -281,16 +284,7 @@ export function createPrerenderPlugin({
 					).prerender;
 					prerender = false;
 
-					await rm(
-						join(
-							serverEnvironment.config.root,
-							serverEnvironment.config.build.outDir,
-						),
-						{
-							force: true,
-							recursive: true,
-						},
-					);
+					await rm(serverOutDir, { force: true, recursive: true });
 					await builder.build(serverEnvironment);
 				}
 

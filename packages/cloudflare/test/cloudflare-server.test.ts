@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 import {
@@ -8,8 +8,10 @@ import {
 	type ServerHandle,
 	startServer,
 } from "@vite-deploy/internal-helpers/test";
+import { assertWorkerBundle, workerOutputDir } from "./output.ts";
 
 const cwd = exampleDir("cloudflare-server");
+const outputDir = workerOutputDir(cwd);
 
 describe("cloudflare-server", () => {
 	describe("dev", () => {
@@ -37,12 +39,19 @@ describe("cloudflare-server", () => {
 		before(async () => runBuild(cwd));
 
 		it("emits client output", () => {
-			assert.ok(existsSync(join(cwd, "dist/client/favicon.svg")));
+			assert.ok(existsSync(join(outputDir, "assets/favicon.svg")));
+		});
+
+		it("sets immutable caching for built assets", () => {
+			const headers = readFileSync(join(outputDir, "assets/_headers"), "utf8");
+			assert.match(
+				headers,
+				/\/assets\/\*\s+Cache-Control: public, max-age=31536000, immutable/,
+			);
 		});
 
 		it("emits server worker", () => {
-			assert.ok(existsSync(join(cwd, "dist/server/index.mjs")));
-			assert.ok(existsSync(join(cwd, "dist/server/wrangler.json")));
+			assertWorkerBundle(outputDir);
 		});
 	});
 

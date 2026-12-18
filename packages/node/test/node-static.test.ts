@@ -42,8 +42,8 @@ describe("node-static", () => {
 			assert.match(readFileSync(indexPath, "utf8"), /<div>foo<\/div>/);
 		});
 
-		it("does not emit server function", () => {
-			assert.ok(!existsSync(join(cwd, "dist/server/index.mjs")));
+		it("removes the temporary server bundle", () => {
+			assert.ok(!existsSync(join(cwd, ".server")));
 		});
 	});
 

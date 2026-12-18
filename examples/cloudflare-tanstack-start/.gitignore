@@ -18,5 +18,6 @@ yarn.lock
 /blob-report/
 /playwright/.cache/
 .tanstack
-.wrangler
+.cloudflare
+.dev.vars*
 .netlify

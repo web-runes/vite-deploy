@@ -1,7 +1,7 @@
 // Source: https://github.com/cloudflare/workers-sdk/blob/4d4d2c25e3a7b677ef1b9aa430e058cad9285558/packages/vite-plugin-cloudflare/src/build.ts
 
 import { existsSync, readdirSync, readFileSync, unlinkSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { VITE_ENVIRONMENT_NAMES } from "@vite-deploy/internal-helpers";
 import type { Manifest, Plugin, ResolvedConfig } from "vite";
 import packageJson from "../package.json" with { type: "json" };
@@ -58,8 +58,8 @@ export function createBuildPlugin(): Plugin {
 						const hasClientEntry =
 							clientEnv.config.build.rolldownOptions.input ||
 							existsSync(defaultHtmlPath);
-						const entryWorkerBuildDirectory = join(
-							builder.config.root,
+						const entryWorkerBuildDirectory = resolve(
+							serverEnv.config.root,
 							serverEnv.config.build.outDir,
 						);
 						const entryWorkerManifest = loadViteManifest(
@@ -83,8 +83,8 @@ export function createBuildPlugin(): Plugin {
 
 							await builder.build(clientEnv);
 
-							const fallbackEntryPath = join(
-								builder.config.root,
+							const fallbackEntryPath = resolve(
+								clientEnv.config.root,
 								clientEnv.config.build.outDir,
 								CLIENT_FALLBACK_ENTRY_NAME,
 							);

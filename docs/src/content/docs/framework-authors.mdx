@@ -8,7 +8,7 @@ This page describes the integration contract for framework authors. If you're sh
 
 ## The mechanism
 
-Adapters accept a [`handlerEntrypoint`](/outputs/) option that takes a package specifier. Export your framework's server entry from your package, and users can wire it directly into any adapter:
+The Netlify, Node, and Vercel adapters accept a [`handlerEntrypoint`](/outputs/) option that takes a package specifier. Export your framework's server entry from your package so users can pass it to the adapter:
 
 ```js title="vite.config.js"
 import netlify from "@vite-deploy/netlify";
@@ -20,6 +20,8 @@ export default defineConfig({
   })],
 });
 ```
+
+For [Cloudflare Workers](/adapters/cloudflare/#worker-entrypoint), set `worker.entrypoint` in `cloudflare.config.ts` to the package specifier.
 
 The same module is used in dev, during prerendering (when applicable), and at runtime in production. As long as it default-exports a `Fetchable`-shaped value, the framework works on every host Vite Deploy targets.
 

@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { join } from "node:path";
+import { resolve } from "node:path";
 import { styleText } from "node:util";
 import sirv from "sirv";
 import {
@@ -155,7 +155,7 @@ export function createHandlerPlugin(options: Options): Plugin {
 			let mod: Record<string, any> | undefined;
 			try {
 				mod = await options.getPreviewMod({
-					outputDir: join(
+					outputDir: resolve(
 						config.root,
 						config.environments[VITE_ENVIRONMENT_NAMES.server].build.outDir,
 					),
@@ -164,16 +164,13 @@ export function createHandlerPlugin(options: Options): Plugin {
 				// In this case, we return 404
 			} catch {}
 
+			const clientOutDir = resolve(
+				config.root,
+				config.environments[VITE_ENVIRONMENT_NAMES.client].build.outDir,
+			);
+			const serveAssets = sirv(clientOutDir, { dev: true });
 			server.middlewares.use((req, res, next) => {
-				sirv(
-					join(
-						config.root,
-						config.environments[VITE_ENVIRONMENT_NAMES.client].build.outDir,
-					),
-					{
-						dev: true,
-					},
-				)(req, res, next);
+				serveAssets(req, res, next);
 				if (res.headersSent) {
 					onResponse?.({
 						duration: 0,

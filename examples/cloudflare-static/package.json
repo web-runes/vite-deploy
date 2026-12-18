@@ -4,14 +4,14 @@
 	"version": "0.0.0",
 	"type": "module",
 	"scripts": {
-		"dev": "wrangler types && vite",
-		"build": "wrangler types && tsc && vite build",
+		"dev": "vite",
+		"build": "vite build && tsc",
 		"preview": "vite preview"
 	},
 	"devDependencies": {
 		"@vite-deploy/cloudflare": "^0.1.1",
+		"cf": "^1.1.0",
 		"typescript": "7.0.2",
-		"vite": "^8.4.0",
-		"wrangler": "^4.169.1"
+		"vite": "^8.4.0"
 	}
 }
