@@ -52,7 +52,10 @@ export function createBuildPlugin(): Plugin {
 							throw new Error("Missing environments");
 						}
 
-						await builder.build(serverEnv);
+						if (!serverEnv.isBuilt) {
+							await builder.build(serverEnv);
+						}
+						if (clientEnv.isBuilt) return;
 
 						const defaultHtmlPath = join(builder.config.root, "index.html");
 						const hasClientEntry =

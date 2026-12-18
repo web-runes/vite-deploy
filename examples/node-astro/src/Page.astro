@@ -1,0 +1,51 @@
+---
+const { platform } = Astro.props;
+const name = Astro.url.searchParams.get("name")?.trim() || "Astro";
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Hello, {name}!</title>
+	</head>
+	<body>
+		<main>
+			<h1>Hello, {name}!</h1>
+			<p>Astro rendered this page on {platform} with Vite Deploy.</p>
+			<form method="get">
+				<label for="name">Your name</label>
+				<input id="name" name="name" autocomplete="name" required>
+				<button>Say hello</button>
+			</form>
+		</main>
+	</body>
+</html>
+
+<style>
+main {
+	max-width: 32rem;
+	margin: 12vh auto;
+	padding: 1rem;
+	font-family: system-ui, sans-serif;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
+h1 {
+	color: rebeccapurple;
+}
+
+form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+input,
+button {
+	font: inherit;
+	padding: 0.25rem 0.5rem;
+}
+</style>
