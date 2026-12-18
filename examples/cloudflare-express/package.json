@@ -14,7 +14,7 @@
 	},
 	"devDependencies": {
 		"@types/express": "^5.0.6",
-		"@vite-deploy/cloudflare": "^0.1.1",
+		"@vite-deploy/cloudflare": "^0.2.0",
 		"cf": "^1.1.0",
 		"typescript": "7.0.2",
 		"vite": "^8.4.0"
