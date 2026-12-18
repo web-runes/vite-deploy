@@ -1,0 +1,117 @@
+---
+title: Prerender pages
+description: Use hybrid output to generate a static home page and return the current time on request.
+---
+
+When you prerender a page, Vite Deploy calls your request handler at build time and saves the response as a file. In this tutorial, you build an app with two routes:
+
+- `/` serves the same HTML file to every visitor.
+- `/api/time` returns the current time on each request.
+
+Start with the [Node.js starter](/quick-start/#new-project). Keep `src/server.ts` as it is. The server already checks for a matching file before calling your handler.
+
+## Write the handler
+
+Replace the contents of `src/handler.ts` with the following code. The home page returns `Content-Type: text/html` so that Vite Deploy saves it as `index.html`.
+
+```ts title="src/handler.ts"
+import type { ExportedHandler } from "@vite-deploy/node";
+
+export default {
+  fetch(request) {
+    const { pathname } = new URL(request.url);
+    if (pathname === "/") {
+      return new Response('<h1>Home</h1><a href="/api/time">Current time</a>', {
+        headers: { "Content-Type": "text/html; charset=utf-8" },
+      });
+    }
+    if (pathname === "/api/time") {
+      return Response.json({ time: new Date().toISOString() });
+    }
+    return new Response("Not found", { status: 404 });
+  },
+} satisfies ExportedHandler;
+```
+
+## List the paths to prerender
+
+Create `src/prerender.ts`. In `getStaticPaths()`, return only `/`. If you include `/api/time`, the build saves the timestamp in a file and every visitor sees the same time.
+
+```ts title="src/prerender.ts"
+import type { PrerenderEntrypoint } from "@vite-deploy/node";
+
+export default {
+  getStaticPaths() {
+    return ["/"];
+  },
+} satisfies PrerenderEntrypoint;
+```
+
+To generate more pages, add their paths to the array and handle each path in `src/handler.ts`. To load paths from a database or content service, use an [asynchronous `getStaticPaths()`](/configuration/#prerenderentrypoint).
+
+## Configure hybrid output
+
+In `vite.config.ts`, change `output` to `"hybrid"` and set `prerender.entrypoint` to `"./src/prerender.ts"`:
+
+```ts title="vite.config.ts" {7-8}
+import node from "@vite-deploy/node";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [
+    node({
+      output: "hybrid",
+      prerender: { entrypoint: "./src/prerender.ts" },
+      handlerEntrypoint: "./src/handler.ts",
+      serverEntrypoint: "./src/server.ts",
+    }),
+  ],
+});
+```
+
+## Verify the build
+
+1. Stop the development server. In the project root, build your app and start the preview server:
+
+   ```sh
+   npx vite build
+   npx vite preview
+   ```
+
+2. Check that the build reports one prerendered route. Open the preview URL. The home page displays a **Current time** link.
+3. Click **Current time** and refresh the page. The `time` value changes on each request. If it stays the same, remove `/api/time` from `getStaticPaths()` and rebuild the app.
+
+If the build reports `Failed to fetch`, open the path from the error message on your development server. Check the response status and any [headers your handler requires](/configuration/#prerenderheaders). After you fix the error, repeat the build and preview steps.
+
+## Build a static site
+
+If you only need the home page, you can deploy the app to a static host:
+
+1. Stop the preview server and remove the **Current time** link from `src/handler.ts`.
+2. In `vite.config.ts`, switch to static output and omit `serverEntrypoint`:
+
+   ```ts title="vite.config.ts" {7}
+   import node from "@vite-deploy/node";
+   import { defineConfig } from "vite";
+
+   export default defineConfig({
+     plugins: [
+       node({
+         output: "static",
+         prerender: { entrypoint: "./src/prerender.ts" },
+         handlerEntrypoint: "./src/handler.ts",
+       }),
+     ],
+   });
+   ```
+
+3. [Build and preview the site again](#verify-the-build). Check that `/` displays **Home** and `/api/time` returns `404`.
+4. [Publish the contents of `dist/`](/deploy/node/#static-sites).
+
+## Use another adapter
+
+For Cloudflare, Netlify, or Vercel, use the same `output` and `prerender` settings. Omit `serverEntrypoint` because the host runs the server.
+
+Import `PrerenderEntrypoint` from your adapter in `src/prerender.ts`. Copy the `fetch` method into your existing handler and keep the handler type for your host. On Cloudflare, edit `src/worker.ts`.
+
+See the complete hybrid examples for [Cloudflare Workers](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-hybrid), [Netlify](https://github.com/web-runes/vite-deploy/tree/main/examples/netlify-hybrid), and [Vercel](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-hybrid).

@@ -1,14 +1,21 @@
 ---
 title: Express
+description: Use Express directly on Node.js or adapt it for Cloudflare Workers, Netlify, or Vercel.
 ---
 
 import PackageManagerTabs from "../../../components/PackageManagerTabs.astro"
 
-[Express](https://expressjs.com/) is a fast, unopinionated, minimalist web framework for Node.js.
+An [Express](https://expressjs.com/) app accepts Node.js request and response objects. The [Node adapter](#nodejs) can call the app directly. On [Cloudflare Workers, Netlify, and Vercel](#cloudflare-workers-netlify-and-vercel), use `srvx` to convert the app to a `fetch` handler.
 
-## Fetch handler
+Start with a [Vite Deploy starter](/quick-start/#new-project) or [add an adapter](/adapters/) to your Vite 8 project. If you use TypeScript, install the Express types:
 
-On Cloudflare Workers, Netlify, and Vercel, use [`toFetchHandler` from `srvx`](https://srvx.h3.dev/) to convert your Express app to a `fetch` handler.
+```sh
+npm install -D @types/express
+```
+
+## Cloudflare Workers, Netlify, and Vercel
+
+Install Express and [srvx](https://srvx.h3.dev/) as production dependencies:
 
 <PackageManagerTabs>
   <Fragment slot="npm">
@@ -28,52 +35,97 @@ On Cloudflare Workers, Netlify, and Vercel, use [`toFetchHandler` from `srvx`](h
   </Fragment>
 </PackageManagerTabs>
 
-For TypeScript, also install `@types/express` as a development dependency.
-
 ### Cloudflare Workers
 
-Enable [`nodejs_compat`](/adapters/cloudflare/#nodejs-compatibility) in `cloudflare.config.ts`. In your Worker entrypoint, export the converted handler using the generated `ExportedHandler<Env>` type:
+Enable [`nodejs_compat`](/adapters/cloudflare/#nodejs-compatibility) in `cloudflare.config.ts`. In `src/worker.ts`, pass your Express app to `toFetchHandler()` and export the result as the Worker's `fetch` method:
 
-```ts title="src/worker.ts" {2, 9}
+```ts title="src/worker.ts"
 import express from "express";
 import { toFetchHandler } from "srvx/node";
 
 const app = express();
-
-app.get("/", (_req, res) => res.send("Hello from Express!"));
+app.get("/hello", (_req, res) => res.send("Hello from Express"));
 
 export default {
   fetch: toFetchHandler(app),
 } satisfies ExportedHandler<Env>;
 ```
 
-For local development, prerendering, and preview, `srvx` needs `workerd` 1.20261216.1 or later for [`ServerResponse.assignSocket()`](https://github.com/cloudflare/workerd/issues/6673). If you see `The assignSocket method is not implemented`, update `@cloudflare/vite-plugin` to 2.2.0 or later in your lockfile.
+If you see `The assignSocket method is not implemented`, check the `workerd` version in your lockfile. For [`ServerResponse.assignSocket()`](https://github.com/cloudflare/workerd/issues/6673), `srvx` requires `workerd` 1.20261216.1 or later. To get a compatible version, update `@cloudflare/vite-plugin` to 2.2.0 or later.
 
 ### Netlify and Vercel
 
-Export the same handler from `src/handler.ts`. Import `ExportedHandler` from `@vite-deploy/netlify` or `@vite-deploy/vercel` and use `satisfies ExportedHandler` without the `Env` type argument.
+In the module you specified in [`handlerEntrypoint`](/configuration/#handlerentrypoint), use `toFetchHandler()` to convert your Express app:
 
-## Node handler
-
-Express is compatible out of the box with Node handlers:
-
-```ts title="src/handler.ts" {9}
-import type { ExportedHandler } from "@vite-deploy/node";
+```ts title="src/handler.ts"
 import express from "express";
+import { toFetchHandler } from "srvx/node";
 
 const app = express();
+app.get("/hello", (_req, res) => res.send("Hello from Express"));
 
-// ...
-
-export default {
-  handler: app,
-} satisfies ExportedHandler;
-
+export default { fetch: toFetchHandler(app) };
 ```
+
+## Node.js
+
+Follow the [Node adapter setup](/adapters/node/#manual-install) to configure the handler and server entrypoints. You can skip `sirv` and `srvx` because Express can serve files and handle requests directly. Install Express as a production dependency:
+
+```sh
+npm install express
+```
+
+1. In `src/handler.ts`, export the Express app as `handler`. Keep `listen()` in the server module so that Vite can import your routes without starting a second server.
+
+   ```ts title="src/handler.ts"
+   import type { ExportedHandler } from "@vite-deploy/node";
+   import express from "express";
+
+   const app = express();
+   app.get("/hello", (_req, res) => res.send("Hello from Express"));
+
+   export default { handler: app } satisfies ExportedHandler;
+   ```
+
+2. For server and hybrid builds, create `src/server.ts`. Serve static files and prerendered pages before you pass other requests to the app:
+
+   ```ts title="src/server.ts"
+   import { fileURLToPath } from "node:url";
+   import express from "express";
+   import app from "./handler";
+
+   const server = express();
+   const port = Number(process.env.PORT ?? 3000);
+   const dir = fileURLToPath(new URL("../client/", import.meta.url));
+
+   server.use(express.static(dir, { extensions: ["html"] }));
+   server.use(app.handler);
+   server.listen(port, () => {
+     console.log(`Ready at http://localhost:${port}`);
+   });
+   ```
+
+## Verify the route
+
+1. Start the development server:
+
+   ```sh
+   npx vite
+   ```
+
+2. Open `/hello` and check that the response is `Hello from Express`. Press `Ctrl+C` to stop the server.
+3. Build your app and start the preview server:
+
+   ```sh
+   npx vite build
+   npx vite preview
+   ```
+
+4. Open `/hello` at the preview URL. On Node.js, also [test the production server](/deploy/node/#test-the-production-server-locally).
 
 ## Examples
 
-- [Cloudflare and Express](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-express)
-- [Netlify and Express](https://github.com/web-runes/vite-deploy/tree/main/examples/netlify-express)
-- [Node and Express](https://github.com/web-runes/vite-deploy/tree/main/examples/node-express)
-- [Vercel and Express](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-express)
+- [Cloudflare Workers](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-express)
+- [Netlify](https://github.com/web-runes/vite-deploy/tree/main/examples/netlify-express)
+- [Node.js](https://github.com/web-runes/vite-deploy/tree/main/examples/node-express)
+- [Vercel](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-express)

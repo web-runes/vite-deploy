@@ -10,6 +10,7 @@ const { directory } = Astro.props;
 const entries = await getCollection("docs", (entry) =>
 	entry.id.startsWith(`${directory}/`),
 );
+entries.sort((a, b) => a.id.localeCompare(b.id));
 
 if (entries.length === 0) {
 	throw new Error(`No entries found for directory: ${directory}`);
@@ -22,6 +23,7 @@ if (entries.length === 0) {
 			<a href={`/${entry.id}/`}>
 				{entry.data.sidebar.label ?? entry.data.title}
 			</a>
+			{entry.data.description && `: ${entry.data.description}`}
 		</li>
 	))}
 </ul>

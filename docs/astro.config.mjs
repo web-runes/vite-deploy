@@ -18,7 +18,8 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: "Vite Deploy",
-			description: "Deploy your Vite project anywhere",
+			description:
+				"Build and deploy Vite apps with static pages, a request handler, or both.",
 			logo: {
 				light: "./src/assets/vite-deploy.svg",
 				dark: "./src/assets/vite-deploy-dark.svg",
@@ -34,22 +35,8 @@ export default defineConfig({
 			sidebar: [
 				{
 					label: "Getting started",
-					items: [
-						"quick-start",
-						"philosophy",
-						"comparison",
-						"outputs",
-						"framework-authors",
-					],
+					items: ["quick-start", "outputs", "prerendering"],
 				},
-				{
-					label: "Adapters reference",
-					items: [{ autogenerate: { directory: "adapters" } }],
-				},
-				// {
-				//   label: "How-to guides",
-				//   items: [{ autogenerate: { directory: "how-to" } }],
-				// },
 				{
 					label: "Deployment guides",
 					items: [{ autogenerate: { directory: "deploy" } }],
@@ -57,6 +44,18 @@ export default defineConfig({
 				{
 					label: "Integration guides",
 					items: [{ autogenerate: { directory: "integrate-with" } }],
+				},
+				{
+					label: "Reference",
+					items: [
+						"configuration",
+						{ autogenerate: { directory: "adapters" } },
+						"framework-authors",
+					],
+				},
+				{
+					label: "About Vite Deploy",
+					items: ["philosophy", "comparison"],
 				},
 			],
 			customCss: ["./src/styles/custom.css"],

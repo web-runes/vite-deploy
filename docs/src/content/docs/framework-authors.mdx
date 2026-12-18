@@ -1,54 +1,128 @@
 ---
-title: Framework authors
+title: Add Vite Deploy support to your framework
+description: Export a request handler and a list of paths so that apps can use your framework with Vite Deploy.
+sidebar:
+  label: Framework authors
 ---
 
-Vite Deploy is designed to be a framework-agnostic provider plugin: a framework can hand its server entry to any Vite Deploy adapter, and end users get cross-host deployment without writing per-platform glue code.
+To support Vite Deploy, export a request handler from your framework package. App developers can then use the same handler with any [adapter](/adapters/). If your framework can list public routes at build time, you can also [support prerendering](#support-prerendering).
 
-This page describes the integration contract for framework authors. If you're shipping a framework that runs on Vite, this is how you make it deploy anywhere Vite Deploy supports.
+If you're building an app with an existing framework, see the [integration guides](/integrate-with/).
 
-## The mechanism
+## Export a request handler
 
-The Netlify, Node, and Vercel adapters accept a [`handlerEntrypoint`](/outputs/) option that takes a package specifier. Export your framework's server entry from your package so users can pass it to the adapter:
+Create a module whose default export is an object with a `fetch` method. The method takes a `Request` and returns a `Response` or `Promise<Response>`. This example serves a home page and returns `404` for every other path:
 
-```js title="vite.config.js"
-import netlify from "@vite-deploy/netlify";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-  plugins: [netlify({
-    handlerEntrypoint: "@my-framework/server-entry",
-  })],
-});
-```
-
-For [Cloudflare Workers](/adapters/cloudflare/#worker-entrypoint), set `worker.entrypoint` in `cloudflare.config.ts` to the package specifier.
-
-The same module is used in dev, during prerendering (when applicable), and at runtime in production. As long as it default-exports a `Fetchable`-shaped value, the framework works on every host Vite Deploy targets.
-
-[TanStack Start](/integrate-with/tanstack-start/) is a worked example: it exports `@tanstack/react-start/server-entry` and that's all an end user needs to deploy to Cloudflare, Netlify, Vercel or Node.
-
-## The handler contract
-
-The default export of the entry module must satisfy the `Fetchable` type. The shape is:
-
-```ts
+```ts title="src/server-entry.ts"
 export default {
-  fetch(request: Request): Response | Promise<Response> {
-    // ...
+  fetch(request: Request) {
+    if (new URL(request.url).pathname !== "/") {
+      return new Response("Not found", { status: 404 });
+    }
+    return new Response("<h1>Home</h1>", {
+      headers: { "Content-Type": "text/html" },
+    });
   },
 };
 ```
 
-`fetch` is the portable choice and works on all adapters. Use it unless you have a reason not to.
+In your framework, call your router and renderer from `fetch`. Start the server in a separate module. During development and prerendering, Vite already runs a server when it imports your handler.
 
-## Static generation hooks
+## Expose the handler in your package
 
-If your framework supports static generation, you can optionally expose an PI to hook into the [`prerenderEntrypoint`](/outputs/#prerender). It must default-export an object with a `getStaticPaths()` method that returns the URLs to render. The handler is then invoked once per URL at build time, and the response is written to disk.
+Compile the handler to `dist/server-entry.js` and expose it in your package's `exports` field. For example, this package lets apps import `my-framework/server-entry`:
 
-Inside any module Vite builds, `import.meta.env.PRERENDER` is statically replaced with `true` during prerendering and `false` otherwise. Use it to skip server-only work that doesn't make sense at build time, or to expose prerender-only routes in [hybrid output](/outputs/#hybrid).
+```json title="package.json"
+{
+  "name": "my-framework",
+  "type": "module",
+  "exports": {
+    "./server-entry": "./dist/server-entry.js"
+  }
+}
+```
 
-## What Vite Deploy is not
+## Configure a sample app
 
-Vite Deploy intentionally stays out of routing, data loading, RSC, and other framework concerns. It only owns the deployment layer: bundling, optionally prerendering, and producing platform-specific output. Anything beyond that (including static redirects, response headers, image optimization, version skew protection) belongs in your framework or in adapter-specific configuration.
+In a Vite 8 app, install your framework from a local tarball or the registry. Then [install the Netlify adapter](/adapters/netlify/#manual-install).
 
-This scope mirrors the boundary discussed in the [Vite ecosystem RFC](https://github.com/vitejs/ecosystem/issues/3) on framework-agnostic provider plugins.
+Use your package's server entry as the request handler. Add the package name to `ssr.noExternal` so Vite bundles the handler with the app:
+
+```ts title="vite.config.ts"
+import netlify from "@vite-deploy/netlify";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  ssr: { noExternal: ["my-framework"] },
+  plugins: [
+    netlify({
+      output: "server",
+      handlerEntrypoint: "my-framework/server-entry",
+    }),
+  ],
+});
+```
+
+To see how a framework can use the same handler on all four hosts, see the [TanStack Start configurations](/integrate-with/tanstack-start/).
+
+## Support prerendering
+
+To generate pages at build time, provide a second module for [`prerender.entrypoint`](/configuration/#prerenderentrypoint). Its default export must have a `getStaticPaths()` method that returns an array of paths or a promise that resolves to that array. This example lists only the home page:
+
+```ts title="src/prerender.ts"
+export default {
+  getStaticPaths() {
+    return ["/"];
+  },
+};
+```
+
+Compile the module to `dist/prerender.js` and expose it alongside the handler:
+
+```json title="package.json" {6}
+{
+  "name": "my-framework",
+  "type": "module",
+  "exports": {
+    "./server-entry": "./dist/server-entry.js",
+    "./prerender": "./dist/prerender.js"
+  }
+}
+```
+
+In the sample app, install the updated package. Configure hybrid output to prerender the home page and send other requests to your handler:
+
+```ts title="vite.config.ts" {8,10}
+import netlify from "@vite-deploy/netlify";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  ssr: { noExternal: ["my-framework"] },
+  plugins: [
+    netlify({
+      output: "hybrid",
+      handlerEntrypoint: "my-framework/server-entry",
+      prerender: { entrypoint: "my-framework/prerender" },
+    }),
+  ],
+});
+```
+
+If your framework needs to run code only during prerendering, use [`import.meta.env.PRERENDER`](/configuration/#importmetaenvprerender) in modules that Vite builds for the server.
+
+## Test the integration
+
+From the sample app's root directory, build and preview the app:
+
+```sh
+npx vite build
+npx vite preview
+```
+
+If you configured hybrid output, check that the build reports one prerendered route. At the preview URL, open `/` and check that the page displays **Home**. Then open `/missing`. The handler returns `404` with the response body `Not found`.
+
+## Framework and adapter responsibilities
+
+Your framework routes requests, loads data, and renders pages. The adapter packages the app for a host and prerenders the paths you specify. Use the host or adapter settings to configure redirects and response headers.
+
+For background, see the [Vite ecosystem discussion on provider plugins](https://github.com/vitejs/ecosystem/issues/3).

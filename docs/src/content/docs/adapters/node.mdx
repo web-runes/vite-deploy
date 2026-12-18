@@ -1,328 +1,203 @@
 ---
 type: package
 title: "@vite-deploy/node"
+description: Build a static site or run an HTTP server on Node.js, Bun, or Deno.
 githubURL: https://github.com/web-runes/vite-deploy/tree/main/packages/node/
 sidebar:
-    label: Node
+  label: Node.js
 ---
 
 import PackageManagerTabs from "../../../components/PackageManagerTabs.astro"
 import { Steps } from "@astrojs/starlight/components"
 
-This adapter allows you to deploy your Vite project to hosts which support [Node.js](https://nodejs.org/en/) (and more), as well as prerender your project to get pure static files. Learn how in our [Node deployment guide](/deploy/node/).
-
-Node.js is a JavaScript runtime for server-side code. This adapter can be used to produce a standalone server, middleware for other HTTP servers, or anything you want.
+Use the Node adapter to run your own HTTP server or [publish a static site](/deploy/node/#static-sites). For server and hybrid builds, Vite runs your request handler during development and preview. In production, you decide how your server serves files and handles requests.
 
 ## Installation
 
 ### Starter template
 
-<Steps>
-
-1. Download a basic template for your favorite host:
-
-    ```sh
-    npx giget@latest gh:web-runes/vite-deploy/examples/node-server
-    ```
-
-2. Install dependencies:
-
-    <PackageManagerTabs>
-      <Fragment slot="npm">
-        ```sh
-        npm install
-        ```
-      </Fragment>
-      <Fragment slot="pnpm">
-        ```sh
-        pnpm install
-        ```
-      </Fragment>
-      <Fragment slot="yarn">
-        ```sh
-        yarn install
-        ```
-      </Fragment>
-    </PackageManagerTabs>
-
-3. Start the development server:
-
-    <PackageManagerTabs>
-      <Fragment slot="npm">
-        ```sh
-        npm run dev
-        ```
-      </Fragment>
-      <Fragment slot="pnpm">
-        ```sh
-        pnpm dev
-        ```
-      </Fragment>
-      <Fragment slot="yarn">
-        ```sh
-        yarn dev
-        ```
-      </Fragment>
-    </PackageManagerTabs>
-
-</Steps>
+To try a working HTTP server and a `fetch` handler, select **Node.js** in the [quick start](/quick-start/#new-project).
 
 ### Manual install
 
+These steps add an HTTP server to an existing Vite 8 project. For a [static site](/prerendering/#build-a-static-site), install only the adapter, set `output` to `"static"`, and omit `serverEntrypoint` and `src/server.ts`.
+
 <Steps>
 
-1. Add `@vite-deploy/node` to your project's dependencies using your preferred package manager:
+1. Install the adapter and two packages for your production server. The server uses [sirv](https://npmx.dev/package/sirv) to serve files and [srvx](https://srvx.h3.dev/) to convert a `fetch` handler to a Node.js request listener.
 
     <PackageManagerTabs>
       <Fragment slot="npm">
         ```sh
-        npm install @vite-deploy/node
+        npm install -D @vite-deploy/node
+        npm install sirv srvx
         ```
       </Fragment>
       <Fragment slot="pnpm">
         ```sh
-        pnpm add @vite-deploy/node
+        pnpm add -D @vite-deploy/node
+        pnpm add sirv srvx
         ```
       </Fragment>
       <Fragment slot="yarn">
         ```sh
-        yarn add @vite-deploy/node
+        yarn add -D @vite-deploy/node
+        yarn add sirv srvx
         ```
       </Fragment>
     </PackageManagerTabs>
 
-2. Add the plugin to your Vite config file:
+2. In `vite.config.ts`, add `node()` to the `plugins` array. Use `handlerEntrypoint` for the request handler and `serverEntrypoint` for the module that starts your server.
 
-    ```js title="vite.config.js" ins={1,5-8}
+    ```ts title="vite.config.ts"
     import node from "@vite-deploy/node";
     import { defineConfig } from "vite";
 
     export default defineConfig({
-      plugins: [node({
-        output: "static",
-        handlerEntrypoint: "./src/handler.ts",
-      })]
+      plugins: [
+        node({
+          output: "server",
+          handlerEntrypoint: "./src/handler.ts",
+          serverEntrypoint: "./src/server.ts",
+        }),
+      ],
     });
     ```
 
-3. Update your TypeScript config file to include necessary types:
-
-    ```jsonc title="tsconfig.json" ins={5}
-    {
-      "compilerOptions": {
-        "types": [
-          "vite/client",
-          "@vite-deploy/node/types"
-        ]
-      },
-    }
-    ```
-
-4. Create the handler entrypoint:
+3. If your [framework provides a handler](/integrate-with/), set `handlerEntrypoint` to that module. Otherwise, create `src/handler.ts`:
 
     ```ts title="src/handler.ts"
     import type { ExportedHandler } from "@vite-deploy/node";
 
     export default {
       fetch(request) {
-        const url = new URL(request.url);
-        return new Response(`Running ${url.pathname} in ${navigator.userAgent}!`);
+        return new Response(`Hello from ${new URL(request.url).pathname}`);
       },
     } satisfies ExportedHandler;
     ```
 
-5. Start the development server:
+4. For a server or hybrid build, create `src/server.ts`. Import the same handler you specified in `handlerEntrypoint`.
 
-    <PackageManagerTabs>
-      <Fragment slot="npm">
-        ```sh
-        npm run dev
-        ```
-      </Fragment>
-      <Fragment slot="pnpm">
-        ```sh
-        pnpm dev
-        ```
-      </Fragment>
-      <Fragment slot="yarn">
-        ```sh
-        yarn dev
-        ```
-      </Fragment>
-    </PackageManagerTabs>
+    For `GET` and `HEAD` requests, this server checks for a matching file before it calls `app.fetch`. It listens on the port your host supplies through `PORT`, or on port `3000` by default.
+
+    ```ts title="src/server.ts"
+    import { existsSync } from "node:fs";
+    import { createServer, type RequestListener } from "node:http";
+    import { fileURLToPath } from "node:url";
+    import sirv from "sirv";
+    import { toNodeHandler } from "srvx/node";
+    import app from "./handler";
+
+    const port = Number(process.env.PORT ?? 3000);
+    const dir = fileURLToPath(new URL("../client/", import.meta.url));
+    const assets = existsSync(dir) ? sirv(dir) : undefined;
+    const handle = toNodeHandler((request) => app.fetch(request)) as RequestListener;
+
+    createServer((req, res) => {
+      if (assets && (req.method === "GET" || req.method === "HEAD")) {
+        return assets(req, res, () => handle(req, res));
+      }
+      handle(req, res);
+    }).listen(port, () => {
+      console.log(`Ready at http://localhost:${port}`);
+    });
+    ```
+
+5. If you use TypeScript, install the Node.js types:
+
+    ```sh
+    npm install -D @types/node
+    ```
+
+    Add the following entries to [`compilerOptions.types`](/configuration/#typescript). Keep any existing entries.
+
+    ```json title="tsconfig.json"
+    {
+      "compilerOptions": {
+        "types": ["node", "vite/client", "@vite-deploy/node/types"]
+      }
+    }
+    ```
+
+6. Start the development server:
+
+    ```sh
+    npx vite
+    ```
+
+    Open a route in your app. With the sample handler, `/hello` returns `Hello from /hello`.
+
+7. Stop the development server. For server and hybrid builds, [test the production server](/deploy/node/#test-the-production-server-locally). For static builds, [prerender the pages you want to publish](/prerendering/).
 
 </Steps>
 
 ## Options
 
-The Node adapter accepts [output related options](/outputs/). It also accepts the following:
+In `node()`, set [`output`](/configuration/#output) to `"server"`, `"static"`, or `"hybrid"`. To generate pages at build time, also set [`prerender`](/configuration/#prerender).
 
 ### `handlerEntrypoint`
 
-<p>**Type:** `string | URL`</p>
+**Type:** [`string | URL`](/configuration/#entrypoint-formats) (required)
 
-Specifies what module should be used. It accepts:
-
-- Paths relative to Vite's root: `./src/handler.ts`.
-- Absolute paths: `/foo/handler.ts`.
-- Package specifiers: `@my-pkg/handler`.
-- URLs: `new URL("./src/handler.ts", import.meta.url)`.
-
-```js title="vite.config.js" {7}
-import node from "@vite-deploy/node";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-    plugins: [node({
-        // ...
-        handlerEntrypoint: "./src/handler.ts",
-    })]
-});
-```
-
-The module must return a `ExportedHandler`, which handles requests:
-
-```ts title="src/handler.ts"
-import type { ExportedHandler } from "@vite-deploy/node";
-
-export default {
-  fetch(request, context) {
-    const url = new URL(request.url);
-    return new Response(`Running ${url.pathname} in ${navigator.userAgent}!`);
-  },
-} satisfies ExportedHandler;
-```
-
-Alternatively, you can export a Node request handler:
+Specify the module that handles requests. Its default export can provide a `fetch` method, as in the [setup example](#manual-install), or a Node.js request listener named `handler`:
 
 ```ts title="src/handler.ts"
 import type { ExportedHandler } from "@vite-deploy/node";
 
 export default {
   handler(req, res) {
-    res.end(`Running ${req.url} in ${navigator.userAgent}!`);
+    res.end(`Hello from ${req.url}`);
   },
 } satisfies ExportedHandler;
 ```
 
-### `serverEntrypoint`
-
-<p>
-**Type:** `string | URL | undefined`<br />
-**Default:** `undefined`
-</p>
-
-Required if [`output`](/outputs/#output) is set to `"server"` or `"hybrid"`. Specifies what module should be used. It accepts:
-
-- Paths relative to Vite's root: `./src/server.ts`.
-- Absolute paths: `/foo/server.ts`.
-- Package specifiers: `@my-pkg/server`.
-- URLs: `new URL("./src/server.ts", import.meta.url)`.
-
-```js title="vite.config.js" {7}
-import node from "@vite-deploy/node";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-    plugins: [node({
-        // ...
-        serverEntrypoint: "./src/server.ts",
-    })]
-});
-```
-
-The module can contain anything. You need to implement what you'll need for your production server needs, including serving static assets. For example using a simple Node server:
+For a Node.js request listener, pass the request and response directly to `app.handler`. This server uses `sirv` for static files and doesn't need `srvx`:
 
 ```ts title="src/server.ts"
-import * as http from "node:http";
+import { existsSync } from "node:fs";
+import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import sirv from "sirv";
-import mod from "./handler";
+import app from "./handler";
 
-const server = http.createServer((req, res) =>
-	sirv(fileURLToPath(new URL("../client/", import.meta.url)), {
-		setHeaders: (res, pathname) => {
-			if (pathname.startsWith("/assets/")) {
-				res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-			}
-		},
-	})(req, res, () => {
-		mod.handler(req, res);
-	}),
-);
+const port = Number(process.env.PORT ?? 3000);
+const dir = fileURLToPath(new URL("../client/", import.meta.url));
+const assets = existsSync(dir) ? sirv(dir) : undefined;
 
-server.listen(3000, () => {
-	console.log("Ready at http://localhost:3000");
+createServer((req, res) => {
+  if (assets && (req.method === "GET" || req.method === "HEAD")) {
+    return assets(req, res, () => app.handler(req, res));
+  }
+  app.handler(req, res);
+}).listen(port, () => {
+  console.log(`Ready at http://localhost:${port}`);
 });
 ```
 
-Once built, you can then run `node ./dist/server/index.mjs`.
+If you use Express, you can [serve files with Express middleware](/integrate-with/express/#nodejs).
+
+### `serverEntrypoint`
+
+**Type:** [`string | URL`](/configuration/#entrypoint-formats) (required for server and hybrid builds)
+
+Specify the module that starts your production server. For static builds, omit `serverEntrypoint`.
 
 ### `requestLoggingLevel`
 
-<p>
-**Type:** `"silent" | "info" | undefined`<br />
-**Default:** `"info"`
-</p>
-
-Specifies if requests are logged in the terminal. It can be disabled if you already handle logging at runtime:
-
-```js title="vite.config.js" {7}
-import node from "@vite-deploy/node";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-  plugins: [node({
-    // ...
-    requestLoggingLevel: "silent"
-  })]
-});
-```
+To turn off local request logs, set [`requestLoggingLevel`](/configuration/#requestlogginglevel) to `"silent"`.
 
 ## Static assets
 
-The adapter does not handle static assets automatically when specifying the [`serverEntrypoint`](#serverentrypoint). You can for example serve them using [`sirv`](https://npmx.dev/package/sirv):
+For server and hybrid builds, serve files from `dist/client/`. This directory contains client assets, files from `public/`, and any prerendered pages. If the directory doesn't exist, pass all requests to your handler.
 
-```ts title="src/server.ts" {3,7}
-import * as http from "node:http";
-import { fileURLToPath } from "node:url";
-import sirv from "sirv";
-import mod from "./handler";
-
-const server = http.createServer((req, res) =>
-	sirv(fileURLToPath(new URL("../client/", import.meta.url)))(req, res, () => {
-		mod.handler(req, res);
-	}),
-);
-
-server.listen(3000, () => {
-	console.log("Ready at http://localhost:3000");
-});
-```
+For static builds, [publish the contents of `dist/`](/deploy/node/#static-sites).
 
 ### Caching
 
-Do not cache all static assets aggressively. We recommend you only cache the ones under [`build.assetsDir`](https://vite.dev/config/build-options#build-assetsdir) (defaults to `assets`). For example, using [`sirv`](https://npmx.dev/package/sirv):
+Vite includes a content hash in the names of generated assets. By default, it writes these files to `assets/`. To change the directory, set [`build.assetsDir`](https://vite.dev/config/build-options#build-assetsdir).
 
-```ts title="src/server.ts" {8-12}
-import * as http from "node:http";
-import { fileURLToPath } from "node:url";
-import sirv from "sirv";
-import mod from "./handler";
+The [starter server](https://github.com/web-runes/vite-deploy/blob/main/examples/node-server/src/server.ts) lets browsers cache files under `/assets/` for a year. Use this policy only for files whose URLs change with their content. If you apply it to `index.html`, visitors might see an outdated page after you deploy.
 
-const server = http.createServer((req, res) =>
-	sirv(fileURLToPath(new URL("../client/", import.meta.url)), {
-		setHeaders: (res, pathname) => {
-			if (pathname.startsWith("/assets/")) {
-				res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-			}
-		},
-	})(req, res, () => {
-		mod.handler(req, res);
-	}),
-);
+## Deploy
 
-server.listen(3000, () => {
-	console.log("Ready at http://localhost:3000");
-});
-```
+Follow the guide for [Node.js](/deploy/node/), [Bun](/deploy/bun/), or [Deno](/deploy/deno/).

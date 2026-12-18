@@ -1,277 +1,139 @@
 ---
 type: package
 title: "@vite-deploy/netlify"
+description: Serve files on Netlify and handle dynamic requests with a Netlify Function.
 githubURL: https://github.com/web-runes/vite-deploy/tree/main/packages/netlify/
 sidebar:
-    label: Netlify
+  label: Netlify
 ---
 
 import PackageManagerTabs from "../../../components/PackageManagerTabs.astro"
 import { Steps } from "@astrojs/starlight/components"
 
-This adapter allows you to deploy your Vite project to [Netlfy](https://www.netlify.com/). Learn how in our [Netlify deployment guide](/deploy/netlify/).
-
-Netlify is a deployment platform that allows you to host your site by connecting directly to your GitHub repository. This adapter builds your Vite project for deployment through Netlify.
+The Netlify adapter packages your request handler as a Netlify Function for server and hybrid builds. During development, you can test the handler locally with sample values for the [request context](#read-the-request-context).
 
 ## Installation
 
 ### Starter template
 
-<Steps>
-
-1. Download a basic template for your favorite host:
-
-    ```sh
-    npx giget@latest gh:web-runes/vite-deploy/examples/netlify-server
-    ```
-
-2. Install dependencies:
-
-    <PackageManagerTabs>
-      <Fragment slot="npm">
-        ```sh
-        npm install
-        ```
-      </Fragment>
-      <Fragment slot="pnpm">
-        ```sh
-        pnpm install
-        ```
-      </Fragment>
-      <Fragment slot="yarn">
-        ```sh
-        yarn install
-        ```
-      </Fragment>
-    </PackageManagerTabs>
-
-3. Start the development server:
-
-    <PackageManagerTabs>
-      <Fragment slot="npm">
-        ```sh
-        npm run dev
-        ```
-      </Fragment>
-      <Fragment slot="pnpm">
-        ```sh
-        pnpm dev
-        ```
-      </Fragment>
-      <Fragment slot="yarn">
-        ```sh
-        yarn dev
-        ```
-      </Fragment>
-    </PackageManagerTabs>
-
-</Steps>
+To try the adapter in a sample app, select **Netlify** in the [quick start](/quick-start/#new-project).
 
 ### Manual install
 
+The adapter requires Vite 8 and includes `@netlify/vite-plugin`.
+
 <Steps>
 
-1. Add `@vite-deploy/netlify` to your project's dependencies using your preferred package manager:
+1. Install the adapter:
 
     <PackageManagerTabs>
       <Fragment slot="npm">
         ```sh
-        npm install @vite-deploy/netlify
+        npm install -D @vite-deploy/netlify
         ```
       </Fragment>
       <Fragment slot="pnpm">
         ```sh
-        pnpm add @vite-deploy/netlify
+        pnpm add -D @vite-deploy/netlify
         ```
       </Fragment>
       <Fragment slot="yarn">
         ```sh
-        yarn add @vite-deploy/netlify
+        yarn add -D @vite-deploy/netlify
         ```
       </Fragment>
     </PackageManagerTabs>
 
-2. Add the plugin to your Vite config file:
+2. In `vite.config.ts`, add `netlify()` to the `plugins` array. If you already use `@netlify/vite-plugin`, replace its plugin call with the adapter. Pass your existing options to [`config`](#config), except for `middleware` and `build`.
 
-    ```js title="vite.config.js" ins={1,5-8}
+    Set `handlerEntrypoint` to the path of your request handler:
+
+    ```ts title="vite.config.ts"
     import netlify from "@vite-deploy/netlify";
     import { defineConfig } from "vite";
 
     export default defineConfig({
-      plugins: [netlify({
-        output: "server",
-        handlerEntrypoint: "./src/handler.ts",
-      })]
+      plugins: [
+        netlify({
+          output: "server",
+          handlerEntrypoint: "./src/handler.ts",
+        }),
+      ],
     });
     ```
 
-3. Update your TypeScript config file to include necessary types:
-
-    ```jsonc title="tsconfig.json" ins={5}
-    {
-      "compilerOptions": {
-        "types": [
-          "vite/client",
-          "@vite-deploy/netlify/types"
-        ]
-      },
-    }
-    ```
-
-4. Create the handler entrypoint:
+3. If your [framework provides a handler](/integrate-with/), set `handlerEntrypoint` to that module. Otherwise, create `src/handler.ts`. This example returns the requested path and the region where the function runs:
 
     ```ts title="src/handler.ts"
     import type { ExportedHandler } from "@vite-deploy/netlify";
 
     export default {
-      fetch(request) {
-        const url = new URL(request.url);
-        return new Response(`Running ${url.pathname} in ${navigator.userAgent}!`);
+      fetch(request, context) {
+        const { pathname } = new URL(request.url);
+        return Response.json({ pathname, region: context.server.region });
       },
     } satisfies ExportedHandler;
     ```
 
+4. If you use TypeScript, add `vite/client` and `@vite-deploy/netlify/types` to [`compilerOptions.types`](/configuration/#typescript).
+
 5. Start the development server:
 
-    <PackageManagerTabs>
-      <Fragment slot="npm">
-        ```sh
-        npm run dev
-        ```
-      </Fragment>
-      <Fragment slot="pnpm">
-        ```sh
-        pnpm dev
-        ```
-      </Fragment>
-      <Fragment slot="yarn">
-        ```sh
-        yarn dev
-        ```
-      </Fragment>
-    </PackageManagerTabs>
+    ```sh
+    npx vite
+    ```
+
+    With the sample handler, open `/hello` to see the local region:
+
+    ```json
+    { "pathname": "/hello", "region": "local-dev" }
+    ```
 
 </Steps>
 
+Stop the development server before you [build and deploy to Netlify](/deploy/netlify/).
+
 ## Options
 
-The Netlify adapter accepts [output related options](/outputs/). It also accepts the following:
+In `netlify()`, set [`output`](/configuration/#output) to `"server"`, `"static"`, or `"hybrid"`. To generate pages at build time, also set [`prerender`](/configuration/#prerender).
 
 ### `handlerEntrypoint`
 
-<p>**Type:** `string | URL`</p>
+**Type:** [`string | URL`](/configuration/#entrypoint-formats) (required)
 
-Specifies what module should be used. It accepts:
-
-- Paths relative to Vite's root: `./src/handler.ts`.
-- Absolute paths: `/foo/handler.ts`.
-- Package specifiers: `@my-pkg/handler`.
-- URLs: `new URL("./src/handler.ts", import.meta.url)`.
-
-```js title="vite.config.js" {7}
-import netlify from "@vite-deploy/netlify";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-    plugins: [netlify({
-        // ...
-        handlerEntrypoint: "./src/handler.ts",
-    })]
-});
-```
-
-The module must return a `ExportedHandler`, which handles requests:
-
-```ts title="src/handler.ts"
-import type { ExportedHandler } from "@vite-deploy/netlify";
-
-export default {
-  fetch(request, context) {
-    const url = new URL(request.url);
-    return new Response(`Running ${url.pathname} in ${navigator.userAgent}!`);
-  },
-} satisfies ExportedHandler;
-```
+Specify the module that handles requests. Its default export must be an object with a `fetch(request, context)` method. If you only need the request, omit `context`.
 
 ### `config`
 
-<p>
-**Type:** `NetlifyPluginOptions | undefined`<br />
-**Default:** `undefined`
-</p>
+**Type:** `Omit<NetlifyPluginOptions, "middleware" | "build">` (optional)
 
-Options forwarded to [`@netlify/vite-plugin`](https://www.npmjs.com/package/@netlify/vite-plugin), except `middleware` and `build`:
+Use `config` to pass options to the [Netlify Vite plugin](https://www.npmjs.com/package/@netlify/vite-plugin). This example enables Netlify Blobs during development:
 
-```js title="vite.config.js" {7-9}
+```ts title="vite.config.ts" {9}
 import netlify from "@vite-deploy/netlify";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [netlify({
-    // ...
-    config: {
-      blobs: { enabled: true },
-    }
-  })]
+  plugins: [
+    netlify({
+      output: "server",
+      handlerEntrypoint: "./src/handler.ts",
+      config: { blobs: { enabled: true } },
+    }),
+  ],
 });
 ```
 
 ### `requestLoggingLevel`
 
-<p>
-**Type:** `"silent" | "info" | undefined`<br />
-**Default:** `"info"`
-</p>
+To turn off local request logs, set [`requestLoggingLevel`](/configuration/#requestlogginglevel) to `"silent"`.
 
-Specifies if requests are logged in the terminal. It can be disabled if you already handle logging at runtime:
+## Read the request context
 
-```js title="vite.config.js" {7}
-import netlify from "@vite-deploy/netlify";
-import { defineConfig } from "vite";
+Netlify passes the [request context](https://docs.netlify.com/build/functions/api/#netlify-specific-context-object) as the second argument to `fetch`. For example, `context.server.region` identifies the region that handles the request. To access the same data in a helper function, use [`Netlify.context`](https://docs.netlify.com/build/functions/api/#netlify-global-object).
 
-export default defineConfig({
-  plugins: [netlify({
-    // ...
-    requestLoggingLevel: "silent"
-  })]
-});
-```
-
-## Context
-
-You can access [Netlify-specific context](https://docs.netlify.com/build/functions/api/#netlify-specific-context-object) in 2 ways:
-
-- From the 2nd argument of [`handlerEntrypoint`](#handlerentrypoint)'s fetch handler:
-
-  ```ts title="src/handler.ts" "context"
-  import type { ExportedHandler } from "@vite-deploy/netlify";
-
-  export default {
-    fetch(request, context) {
-      const url = new URL(request.url);
-      return new Response(`Running ${url.pathname} in ${navigator.userAgent}!`);
-    },
-  } satisfies ExportedHandler;
-  ```
-
-- From the [`Netlify` global](https://docs.netlify.com/build/functions/api/#netlify-global-object):
-
-  ```ts title="src/handler.ts" "Netlify.context"
-  import type { ExportedHandler } from "@vite-deploy/netlify";
-
-  export default {
-    fetch(request) {
-      Netlify.context;
-      const url = new URL(request.url);
-      return new Response(`Running ${url.pathname} in ${navigator.userAgent}!`);
-    },
-  } satisfies ExportedHandler;
-  ```
-
-  `Netlify.context` is only set within request scope, otherwise it is `null`.
-
-When not on Netlify nor used through the [Netlify CLI](https://docs.netlify.com/api-and-cli-guides/cli-guides/get-started-with-cli/), context properties are emulated.
+During development and preview, the adapter supplies sample values for `context.geo` and `context.server.region`. If your app uses the visitor's location, test it on Netlify. The local handler doesn't support `context.next()` or `context.rewrite()`.
 
 ## Static assets
 
-Static assets work out of the box. The adapter injects a header to cache assets under [`build.assetsDir`](https://vite.dev/config/build-options#build-assetsdir).
+Netlify serves a file if it matches the request path. For server and hybrid builds, Netlify sends other requests to your function and lets browsers cache files in [`build.assetsDir`](https://vite.dev/config/build-options#build-assetsdir) for a year.

@@ -1,9 +1,11 @@
 # `@vite-deploy/netlify`
 
-This adapter allows you to deploy your Vite project to [Netlify](https://www.netlify.com/). Learn how in our [Netlify deployment guide](https://vite-deploy.web-runes.dev/deploy/netlify/).
+Use the Netlify adapter to publish static files and run your Vite app's request handler as a Netlify Function.
 
-To get started, visit [the documentation](https://vite-deploy.web-runes.dev/adapters/netlify/).
+- [Install and configure the Netlify adapter](https://vite-deploy.web-runes.dev/adapters/netlify/)
+- [Access Netlify request context](https://vite-deploy.web-runes.dev/adapters/netlify/#read-the-request-context)
+- [Build, preview, and deploy to Netlify](https://vite-deploy.web-runes.dev/deploy/netlify/)
 
-## Licensing
+## License
 
-[MIT Licensed](https://github.com/web-runes/vite-deploy/blob/main/LICENSE). Made with ❤️ by [Florian Lefebvre](https://github.com/florian-lefebvre).
+Vite Deploy is a project by [Florian Lefebvre](https://github.com/florian-lefebvre) under the [MIT license](https://github.com/web-runes/vite-deploy/blob/main/LICENSE).

@@ -1,91 +1,105 @@
 ---
 title: Cloudflare Workers
+description: Publish a local build or use Workers Builds to deploy from Git.
 ---
 
-import { Steps } from "@astrojs/starlight/components"
-
-You can deploy full-stack applications, including front-end static assets and back-end APIs, as well as on-demand rendered sites, to [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/). 
-
-:::note
-
-Cloudflare recommends using Cloudflare Workers for new projects. For existing Pages projects, refer to [Cloudflare's migration guide](https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/) and [compatibility matrix](https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/#compatibility-matrix).
-
-:::
+To deploy the build you tested locally, use the [Cloudflare command-line interface (CLI)](#deploy-with-the-cloudflare-cli). To build and deploy on each push, use [Workers Builds](#deploy-from-git).
 
 ## Prerequisites
 
-- A Cloudflare account.
-- A Vite project with the [Cloudflare adapter and the `cf` CLI](/adapters/cloudflare/#installation).
+Before you build your app:
+
+1. Sign in to a Cloudflare account that can deploy Workers.
+2. [Install the Cloudflare adapter and the `cf` CLI](/adapters/cloudflare/#installation) in your Vite project.
+3. In `cloudflare.config.ts`, set `worker.name` to the name of the Worker you want to deploy. If you used the Cloudflare starter, replace `example-cloudflare`.
+
+If you use Cloudflare Pages, see Cloudflare's [migration guide](https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/).
+
+## Build and preview
+
+1. In the project root, build your app and start the preview server:
+
+   ```sh
+   npx vite build
+   npx vite preview
+   ```
+
+2. Open the preview URL. If your app includes static files, open one of them. For server and hybrid builds, also test a route that your Worker handles.
+3. Stop the preview server. To check the deployment files without uploading them, run this command:
+
+   ```sh
+   npx cf deploy --prebuilt --dry-run
+   ```
 
 ## Deploy with the Cloudflare CLI
 
-<Steps>
-1. Build your project. The Cloudflare Vite plugin writes the deployment files to `.cloudflare/output/`.
+After you [check the build](#build-and-preview), run the following command in the project root. Sign in if prompted.
 
-    ```bash
-    npx vite build
-    ```
+```sh
+npx cf deploy --prebuilt
+```
 
-2. Preview the build locally:
+The `--prebuilt` flag deploys the build you tested locally. If you change the app or the Worker configuration, rebuild before you deploy again.
 
-    ```bash
-    npx vite preview
-    ```
+Open the Worker's URL and check the same routes you tested locally.
 
-3. Stop the preview server and deploy the build you tested:
+## Deploy from Git
 
-    ```bash
-    npx cf deploy --prebuilt
-    ```
-</Steps>
+To have Cloudflare build and deploy your app on each push, configure [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/):
 
-To check the deployment files without uploading them, run `npx cf deploy --prebuilt --dry-run`.
+1. Push your project, including `cloudflare.config.ts` and the lockfile, to your Git provider.
+2. In the [Cloudflare dashboard](https://dash.cloudflare.com/), open **Workers & Pages**. Click **Create application** and import your repository.
+3. Set the build command:
 
-## Deploy with CI/CD
+   ```sh
+   npx vite build
+   ```
 
-You can also use a CI/CD system such as [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) to automatically build and deploy your site on push. 
+4. Set the deploy command:
 
-If you're using Workers Builds:
+   ```sh
+   npx cf deploy --prebuilt
+   ```
 
-<Steps>
-1. [Build and preview your project locally](#deploy-with-the-cloudflare-cli).
-
-2. Log in to the [Cloudflare dashboard](https://dash.cloudflare.com/) and navigate to `Compute > Workers & Pages`. Select `Create application`.
-
-3. Under `Import a repository`, select a Git account and then the repository containing your Vite project.
-
-4. Configure your project with:
-    - Build command: `npx vite build`
-    - Deploy command: `npx cf deploy --prebuilt`
-    
-5. Click `Save and Deploy`. You can now preview your Worker at its provided `workers.dev` subdomain.
-</Steps>
+5. Click **Save and Deploy**. When the deployment finishes, open the Worker's URL and check the routes you tested locally.
 
 ## Troubleshooting
 
-### 404 behavior
+### Serve a custom 404 page
 
-To serve a custom `404.html` page for unmatched asset requests, set `worker.assets.notFoundHandling` to `"404-page"` in `cloudflare.config.ts`. See Cloudflare's [routing behavior](https://developers.cloudflare.com/workers/static-assets/#routing-behavior).
+For a static site, create `public/404.html` to show a custom page when a visitor requests a missing file. In `cloudflare.config.ts`, add `notFoundHandling` to your Worker's `assets` settings. Keep your existing Worker name, compatibility date, and entrypoint.
 
-### Client-side hydration
+```ts title="cloudflare.config.ts" {8}
+import { defineConfig } from "cf/config";
 
-Client-side hydration may fail as a result of Cloudflare's Auto Minify setting. If you see `Hydration completed but contains mismatches` in the console, make sure to disable Auto Minify under Cloudflare settings.
+export default defineConfig({
+  worker: {
+    name: "my-app",
+    compatibilityDate: "2026-12-18",
+    entrypoint: "./src/worker.ts",
+    assets: { notFoundHandling: "404-page" },
+  },
+});
+```
 
-### Node.js runtime APIs
+For details, see [Cloudflare routing behavior](https://developers.cloudflare.com/workers/static-assets/#routing-behavior).
 
-If you are building a project that is using on-demand rendering with [the Cloudflare adapter](/adapters/cloudflare/) and the server fails to build with an error message such as `[Error] Could not resolve "XXXX. The package "XXXX" wasn't found on the file system but is built into node.`:
+### The browser reports a hydration mismatch
 
-- This means that a package or import you are using in the server-side environment is not compatible with the [Cloudflare runtime APIs](https://developers.cloudflare.com/workers/runtime-apis/nodejs/). 
+Compare the HTML for the same route in local preview and on Cloudflare. If the responses differ, check for rules that rewrite HTML. Verify that the Worker and its client assets come from the same build.
 
-- If you are directly importing a Node.js runtime API, please refer to the documentation on Cloudflare's [Node.js compatibility](/adapters/cloudflare/#nodejs-compatibility) for further steps on how to resolve this.
+### The build can't resolve a Node.js module
 
-- If you are importing a package that imports a Node.js runtime API, check with the author of the package to see if they support the `node:*` import syntax. If they do not, you may need to find an alternative package.
+If the build reports `Could not resolve` for a built-in Node.js module, check whether [Cloudflare supports the module](https://developers.cloudflare.com/workers/runtime-apis/nodejs/).
+
+- If Cloudflare supports the module, enable [Node.js compatibility](/adapters/cloudflare/#nodejs-compatibility) and use the `node:` prefix in your import.
+- If a dependency imports an unsupported module, switch to a version or package that supports Workers.
 
 ## Examples
 
-- [Cloudflare and Express](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-express)
-- [Cloudflare and Hono](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-hono)
-- [Cloudflare with hybrid output](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-hybrid)
-- [Cloudflare with server output](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-server)
-- [Cloudflare with static output](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-static)
-- [Cloudflare with Tanstack Start](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-tanstack-start)
+- [Server output](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-server)
+- [Static output](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-static)
+- [Hybrid output](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-hybrid)
+- [Express](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-express)
+- [Hono](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-hono)
+- [TanStack Start](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-tanstack-start)

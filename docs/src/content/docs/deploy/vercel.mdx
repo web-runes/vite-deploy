@@ -1,82 +1,71 @@
 ---
 title: Vercel
+description: Create preview and production deployments from Git or the command line.
 ---
 
-import PackageManagerTabs from "../../../components/PackageManagerTabs.astro"
-import { Steps } from '@astrojs/starlight/components';
+To deploy on each push, [import your Git repository](#deploy-from-git) into Vercel. To deploy from your computer, use the [Vercel command-line interface (CLI)](#deploy-with-the-vercel-cli).
 
-You can use [Vercel](http://vercel.com/) to deploy a Vite site to their global edge network with zero configuration.
+Both methods require a Vercel account and a project that uses the [Vercel adapter](/adapters/vercel/#installation).
 
-This guide includes instructions for deploying to Vercel through the website UI or Vercel's CLI.
+## Preview your app locally
 
-## Project configuration
+In the project root, build your app and start the preview server:
 
-Follow the [Vercel adapter guide](/adapters/vercel/#installation).
+```sh
+npx vite build
+npx vite preview
+```
+
+Open the preview URL. Check a static file or prerendered page if your app serves one. If your app handles requests on the server, open a route that calls your handler. Press `Ctrl+C` to stop the preview server.
+
+### Configure Vercel with `vercel.json`
+
+To override [Vercel's default build command](https://vercel.com/docs/project-configuration/vercel-json#buildcommand), create or edit `vercel.json` in the project root. This example runs the `build` script from `package.json`:
+
+```json title="vercel.json"
+{
+  "buildCommand": "npm run build"
+}
+```
 
 ## How to deploy
 
-You can deploy to Vercel through the website UI or using Vercel’s CLI (command line interface). The process is the same for both static and on-demand rendered Vite sites.
+### Deploy from Git
 
-### Website UI deployment
+1. Push your project and lockfile to your Git provider.
+2. [Import the repository into Vercel](https://vercel.com/new). If the app is in a subdirectory, set **Root Directory** to that directory.
+3. Check that the build command runs `vite build` directly or through your `build` script.
+4. Click **Deploy**. When the deployment finishes, open the deployed site and [verify your routes](#verify-the-deployment).
 
-<Steps>
-1. Push your code to your online Git repository (GitHub, GitLab, BitBucket).
+Your [Git integration settings](https://vercel.com/docs/git) determine which branches Vercel deploys to preview and production.
 
-2. [Import your project](https://vercel.com/new) into Vercel.
+### Deploy with the Vercel CLI
 
-3. Vercel will automatically detect Vite and configure the right settings.
+The [first deployment of a Vercel project](https://vercel.com/docs/deployments/environments#first-deployment) goes to production. After that, the CLI creates a preview deployment by default.
 
-4. Your application is deployed! (e.g. [vite.vercel.app](https://vite.vercel.app/))
-</Steps>
+1. Run the [Vercel CLI](https://vercel.com/docs/cli/deploy) in the project root:
 
-After your project has been imported and deployed, all subsequent pushes to branches will generate [Preview Deployments](https://vercel.com/docs/concepts/deployments/preview-deployments), and all changes made to the Production Branch (commonly “main”) will result in a [Production Deployment](https://vercel.com/docs/concepts/deployments/environments#production).
+   ```sh
+   npx vercel
+   ```
 
-Learn more about Vercel’s [Git Integration](https://vercel.com/docs/concepts/git).
+2. Sign in if prompted. Select the team and project, and check that the build command runs `vite build`.
+3. Open the deployment URL and [verify your routes](#verify-the-deployment).
+4. To deploy to production again, run this command:
 
-### CLI deployment
+   ```sh
+   npx vercel --prod
+   ```
 
-<Steps>
-1. Install the [Vercel CLI](https://vercel.com/cli) and run `vercel` to deploy.
+## Verify the deployment
 
-    <PackageManagerTabs>
-      <Fragment slot="npm">
-      ```shell
-      npm install -g vercel
-      vercel
-      ```
-      </Fragment>
-      <Fragment slot="pnpm">
-      ```shell
-      pnpm add -g vercel
-      vercel
-      ```
-      </Fragment>
-      <Fragment slot="yarn">
-      ```shell
-      yarn global add vercel
-      vercel
-      ```
-      </Fragment>
-    </PackageManagerTabs>
-
-2. Vercel will automatically detect Vite and configure the right settings.
-
-3. When asked `Want to override the settings? [y/N]`, choose `N`.
-
-4. Your application is deployed! (e.g. [vite.vercel.app](https://vite.vercel.app/))
-</Steps>
-
-### Project config with `vercel.json`
-
-You can use `vercel.json` to override the default behavior of Vercel and to configure additional settings. For example, you may wish to attach headers to HTTP responses from your Deployments. 
-
-Learn more about [Vercel’s project configuration](https://vercel.com/docs/project-configuration).
+On the deployed site, open the same paths you tested locally. If you used the Vercel starter, check that `/` displays `foo` and `/anything` returns text that starts with `Running /anything in`.
 
 ## Examples
 
-- [Vercel and Express](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-express)
-- [Vercel and Hono](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-hono)
-- [Vercel with hybrid output](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-hybrid)
-- [Vercel with server output](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-server)
-- [Vercel with static output](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-static)
-- [Vercel with Tanstack Start](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-tanstack-start)
+- [Server output](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-server)
+- [Static output](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-static)
+- [Hybrid output](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-hybrid)
+- [Express](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-express)
+- [Hono](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-hono)
+- [TanStack Start](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-tanstack-start)

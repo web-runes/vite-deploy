@@ -1,57 +1,214 @@
 ---
-title: Tanstack Start
+title: TanStack Start
+description: Use the built-in server entry for a TanStack Start React app.
 ---
 
-[Tanstack Start](https://tanstack.com/start/latest) is the full-stack framework powered by TanStack Router for React and Solid.
+import { Tabs, TabItem } from "@astrojs/starlight/components"
 
-## Fetch handler
+[TanStack Start](https://tanstack.com/start/latest) provides a request handler for React apps at `@tanstack/react-start/server-entry`. Use this module in place of the sample handler for your adapter.
 
-Tanstack Start is compatible out of the box with `fetch` handlers (like on Cloudflare, Netlify, Vercel or Node):
+- If you have a TanStack Start app that uses Vite 8, install the [adapter for your host](/adapters/). Keep your existing plugins. If you don't use Tailwind CSS, omit its import and plugin from the examples.
+- To try a sample app, choose an [example for your host](#examples). Keep its hybrid output settings and follow the build instructions in its README.
 
-```js title="vite.config.js" {7}
-import netlify from "@vite-deploy/netlify";
+## Build the client first
+
+TanStack Start needs the client build to identify production scripts and server functions. If the server builds first, pages can fail to load or display `Server function info not found`.
+
+- For [Netlify and Vercel](#netlify-and-vercel) or [Node.js](#nodejs), include the `build-client-first` plugin after the adapter, as shown in the configuration for your host.
+- For [Cloudflare Workers](#cloudflare-workers), use the default build order.
+
+If you already customize `builder.buildApp`, include your other build steps in the plugin's `buildApp` function. Keep the client build before the server build.
+
+## Netlify and Vercel
+
+In `vite.config.ts`, add the adapter for your host and the [build order plugin](#build-the-client-first) after the React plugin:
+
+<Tabs>
+  <TabItem label="Netlify" icon="netlify">
+    ```ts title="vite.config.ts" {3,13-26}
+    import tailwindcss from "@tailwindcss/vite";
+    import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+    import netlify from "@vite-deploy/netlify";
+    import react from "@vitejs/plugin-react";
+    import { defineConfig } from "vite";
+
+    export default defineConfig({
+      resolve: { tsconfigPaths: true },
+      plugins: [
+        tailwindcss(),
+        tanstackStart(),
+        react(),
+        netlify({
+          output: "server",
+          handlerEntrypoint: "@tanstack/react-start/server-entry",
+        }),
+        {
+          name: "build-client-first",
+          config(config) {
+            config.builder ??= {};
+            config.builder.buildApp = async (builder) => {
+              await builder.build(builder.environments.client);
+              await builder.build(builder.environments.ssr);
+            };
+          },
+        },
+      ],
+    });
+    ```
+  </TabItem>
+  <TabItem label="Vercel" icon="vercel">
+    ```ts title="vite.config.ts" {3,13-26}
+    import tailwindcss from "@tailwindcss/vite";
+    import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+    import vercel from "@vite-deploy/vercel";
+    import react from "@vitejs/plugin-react";
+    import { defineConfig } from "vite";
+
+    export default defineConfig({
+      resolve: { tsconfigPaths: true },
+      plugins: [
+        tailwindcss(),
+        tanstackStart(),
+        react(),
+        vercel({
+          output: "server",
+          handlerEntrypoint: "@tanstack/react-start/server-entry",
+        }),
+        {
+          name: "build-client-first",
+          config(config) {
+            config.builder ??= {};
+            config.builder.buildApp = async (builder) => {
+              await builder.build(builder.environments.client);
+              await builder.build(builder.environments.ssr);
+            };
+          },
+        },
+      ],
+    });
+    ```
+  </TabItem>
+</Tabs>
+
+[Verify the build](#verify-the-build) before you deploy.
+
+## Cloudflare Workers
+
+1. [Install the Cloudflare adapter and `cf`](/adapters/cloudflare/#manual-install) and configure the generated Worker types.
+2. In `vite.config.ts`, add the Cloudflare adapter after the React plugin:
+
+   ```ts title="vite.config.ts" {3,13}
+   import tailwindcss from "@tailwindcss/vite";
+   import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+   import cloudflare from "@vite-deploy/cloudflare";
+   import react from "@vitejs/plugin-react";
+   import { defineConfig } from "vite";
+
+   export default defineConfig({
+     resolve: { tsconfigPaths: true },
+     plugins: [
+       tailwindcss(),
+       tanstackStart(),
+       react(),
+       cloudflare({ output: "server" }),
+     ],
+   });
+   ```
+
+3. In `cloudflare.config.ts`, set the Worker entrypoint and enable Node.js compatibility. For an existing Worker, keep its name and compatibility date.
+
+   ```ts title="cloudflare.config.ts"
+   import { defineConfig } from "cf/config";
+
+   export default defineConfig({
+     worker: {
+       name: "my-app",
+       compatibilityDate: "2026-12-18",
+       compatibilityFlags: ["nodejs_compat"],
+       entrypoint: "@tanstack/react-start/server-entry",
+     },
+   });
+   ```
+
+Cloudflare builds the client first, so you can [verify the build](#verify-the-build) without changing the build order.
+
+## Node.js
+
+Install the [Node adapter and server packages](/adapters/node/#manual-install). In `vite.config.ts`, add the adapter and the [build order plugin](#build-the-client-first) after the React plugin:
+
+```ts title="vite.config.ts" {3,13-27}
+import tailwindcss from "@tailwindcss/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import node from "@vite-deploy/node";
+import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-    plugins: [netlify({
-        // ...
-        handlerEntrypoint: "@tanstack/react-start/server-entry",
-    })]
+  resolve: { tsconfigPaths: true },
+  plugins: [
+    tailwindcss(),
+    tanstackStart(),
+    react(),
+    node({
+      output: "server",
+      handlerEntrypoint: "@tanstack/react-start/server-entry",
+      serverEntrypoint: "./src/server.ts",
+    }),
+    {
+      name: "build-client-first",
+      config(config) {
+        config.builder ??= {};
+        config.builder.buildApp = async (builder) => {
+          await builder.build(builder.environments.client);
+          await builder.build(builder.environments.ssr);
+        };
+      },
+    },
+  ],
 });
 ```
 
-## Node handler
+In `src/server.ts`, serve the app's JavaScript, CSS, and other static files before you pass requests to TanStack Start:
 
-If you want to use Tanstack Start with a Node handler, you will need to convert the `fetch` handler to a Node handler. We recommend [`srvx`](https://srvx.h3.dev/):
-
-```ts title="src/server.ts" {3,5,16}
-import * as http from "node:http";
+```ts title="src/server.ts"
+import { createServer, type RequestListener } from "node:http";
 import { fileURLToPath } from "node:url";
-import mod from "@tanstack/react-start/server-entry";
+import app from "@tanstack/react-start/server-entry";
 import sirv from "sirv";
 import { toNodeHandler } from "srvx/node";
 
-const server = http.createServer((req, res) =>
-	sirv(fileURLToPath(new URL("../client/", import.meta.url)), {
-		setHeaders: (res, pathname) => {
-			if (pathname.startsWith("/assets/")) {
-				res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-			}
-		},
-	})(req, res, () => {
-		// @ts-expect-error
-		toNodeHandler(mod.fetch)(req, res);
-	}),
-);
+const port = Number(process.env.PORT ?? 3000);
+const assets = sirv(fileURLToPath(new URL("../client/", import.meta.url)));
+const handle = toNodeHandler((request) => app.fetch(request)) as RequestListener;
 
-server.listen(3000, () => {
-	console.log("Ready at http://localhost:3000");
+createServer((req, res) => {
+  if (req.method === "GET" || req.method === "HEAD") {
+    return assets(req, res, () => handle(req, res));
+  }
+  handle(req, res);
+}).listen(port, () => {
+  console.log(`Ready at http://localhost:${port}`);
 });
 ```
 
+## Verify the build
+
+Stop the development server, then build your app and start the preview server:
+
+```sh
+npx vite build
+npx vite preview
+```
+
+Open the preview URL. Follow a link to another page, then refresh it. Check that the page loads both times.
+
+If you use a [hybrid example](#examples), open `/` and click **Posts**. The server needs network access to fetch posts from JSONPlaceholder. Refresh `/posts` to test the route directly.
+
+To prerender pages in your app, [switch to hybrid output](/prerendering/) and list the public paths in `getStaticPaths()`. Keep the TanStack Start server entry.
+
 ## Examples
 
-- [Cloudflare and Tanstack Start](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-tanstack-start)
-- [Netlify and Tanstack Start](https://github.com/web-runes/vite-deploy/tree/main/examples/netlify-tanstack-start)
-- [Node and Tanstack Start](https://github.com/web-runes/vite-deploy/tree/main/examples/node-tanstack-start)
-- [Vercel and Tanstack Start](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-tanstack-start)
+- [Cloudflare Workers](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-tanstack-start)
+- [Netlify](https://github.com/web-runes/vite-deploy/tree/main/examples/netlify-tanstack-start)
+- [Node.js](https://github.com/web-runes/vite-deploy/tree/main/examples/node-tanstack-start)
+- [Vercel](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-tanstack-start)

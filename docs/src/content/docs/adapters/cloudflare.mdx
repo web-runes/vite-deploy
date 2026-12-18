@@ -1,75 +1,28 @@
 ---
 type: package
 title: "@vite-deploy/cloudflare"
+description: Serve static assets on Cloudflare Workers and use a Worker to handle dynamic requests.
 githubURL: https://github.com/web-runes/vite-deploy/tree/main/packages/cloudflare/
 sidebar:
-    label: Cloudflare
+  label: Cloudflare
 ---
 
 import PackageManagerTabs from "../../../components/PackageManagerTabs.astro"
 import { Steps } from "@astrojs/starlight/components"
 
-Use `@vite-deploy/cloudflare` to build your Vite project for [Cloudflare Workers](/deploy/cloudflare-workers/). The adapter uses the Cloudflare Vite plugin to build your project in `.cloudflare/output/`. Deploy the build with the `cf` CLI.
+The Cloudflare adapter builds your app for [Cloudflare Workers](/deploy/cloudflare-workers/). Use `vite.config.ts` to choose an output mode and `cloudflare.config.ts` to specify which Worker handles requests.
 
 ## Installation
 
-The `cf` CLI requires Node.js `^22.23.0`, `^24.22.0`, or `^26.12.0`.
+The Cloudflare command-line interface (CLI) uses the `cf` command. It requires a Node.js version that matches `^22.23.0`, `^24.22.0`, or `^26.12.0`.
 
 ### Starter template
 
-<Steps>
-
-1. Download the Cloudflare server template:
-
-    ```sh
-    npx giget@latest gh:web-runes/vite-deploy/examples/cloudflare-server
-    ```
-
-2. Install dependencies:
-
-    <PackageManagerTabs>
-      <Fragment slot="npm">
-        ```sh
-        npm install
-        ```
-      </Fragment>
-      <Fragment slot="pnpm">
-        ```sh
-        pnpm install
-        ```
-      </Fragment>
-      <Fragment slot="yarn">
-        ```sh
-        yarn install
-        ```
-      </Fragment>
-    </PackageManagerTabs>
-
-3. Start the development server:
-
-    <PackageManagerTabs>
-      <Fragment slot="npm">
-        ```sh
-        npm run dev
-        ```
-      </Fragment>
-      <Fragment slot="pnpm">
-        ```sh
-        pnpm dev
-        ```
-      </Fragment>
-      <Fragment slot="yarn">
-        ```sh
-        yarn dev
-        ```
-      </Fragment>
-    </PackageManagerTabs>
-
-</Steps>
+To run a sample Worker locally, select **Cloudflare** in the [quick start](/quick-start/#new-project).
 
 ### Manual install
 
-The following steps assume you already have a Vite project.
+The adapter requires Vite 8 and includes `@cloudflare/vite-plugin`.
 
 <Steps>
 
@@ -93,20 +46,18 @@ The following steps assume you already have a Vite project.
       </Fragment>
     </PackageManagerTabs>
 
-2. Add the plugin to your Vite config file:
+2. In `vite.config.ts`, add `cloudflare()` to the `plugins` array. If you already use `@cloudflare/vite-plugin`, replace its plugin call with the adapter. Pass your existing options to [`config`](#config), except for `viteEnvironment`.
 
-    ```js title="vite.config.js" ins={1,5-7}
+    ```ts title="vite.config.ts"
     import cloudflare from "@vite-deploy/cloudflare";
     import { defineConfig } from "vite";
 
     export default defineConfig({
-      plugins: [cloudflare({
-        output: "server"
-      })]
+      plugins: [cloudflare({ output: "server" })],
     });
     ```
 
-3. Create [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) in your project root. Set `compatibilityDate` to today's date.
+3. In the project root, create or update [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/). Replace `your-site` with the name of your Worker. If you're creating a Worker, set `compatibilityDate` to today's date.
 
     ```ts title="cloudflare.config.ts"
     import { defineConfig } from "cf/config";
@@ -120,9 +71,11 @@ The following steps assume you already have a Vite project.
     });
     ```
 
-4. Include the generated Worker types in your TypeScript config. The Cloudflare Vite plugin generates `.cloudflare/types/index.d.ts` when you run `vite dev` or `vite build`. Add `.cloudflare/` to `.gitignore`.
+4. Add `.cloudflare/` to `.gitignore`. Cloudflare generates the Worker types when you start the development server or build your app.
 
-    ```jsonc title="tsconfig.json" ins={5,10,11}
+    If you use TypeScript, add the following entries to your Worker's `tsconfig.json`. Keep any existing entries in `types` and `include`.
+
+    ```json title="tsconfig.json"
     {
       "compilerOptions": {
         "types": [
@@ -138,7 +91,7 @@ The following steps assume you already have a Vite project.
     }
     ```
 
-5. Create the [Worker entrypoint](#worker-entrypoint):
+5. Create `src/worker.ts`. This [Worker entrypoint](#worker-entrypoint) returns the requested path and the runtime's user agent:
 
     ```ts title="src/worker.ts"
     export default {
@@ -151,83 +104,49 @@ The following steps assume you already have a Vite project.
 
 6. Start the development server:
 
-    <PackageManagerTabs>
-      <Fragment slot="npm">
-        ```sh
-        npm run dev
-        ```
-      </Fragment>
-      <Fragment slot="pnpm">
-        ```sh
-        pnpm dev
-        ```
-      </Fragment>
-      <Fragment slot="yarn">
-        ```sh
-        yarn dev
-        ```
-      </Fragment>
-    </PackageManagerTabs>
+    ```sh
+    npx vite
+    ```
+
+    Open `/hello` on the development server. The sample Worker returns text that starts with `Running /hello in`.
 
 </Steps>
 
+Stop the development server before you [build and deploy your Worker](/deploy/cloudflare-workers/).
+
 ## Options
 
-The Cloudflare adapter accepts [output related options](/outputs/). It also accepts the following:
+In `cloudflare()`, set [`output`](/configuration/#output) to `"server"`, `"static"`, or `"hybrid"`. To generate pages at build time, also set [`prerender`](/configuration/#prerender).
 
 ### `config`
 
-<p>
-**Type:** `PluginConfig | undefined`<br />
-**Default:** `undefined`
-</p>
+**Type:** `Omit<PluginConfig, "viteEnvironment">` (optional)
 
-Options forwarded to [`@cloudflare/vite-plugin`](https://developers.cloudflare.com/workers/vite-plugin/), except `viteEnvironment`:
+Use `config` to pass options to the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/). This example sets the inspector port to `9230`:
 
-```js title="vite.config.js" {7-9}
+```ts title="vite.config.ts" {8}
 import cloudflare from "@vite-deploy/cloudflare";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [cloudflare({
-    output: "server",
-    config: {
-      inspectorPort: 9230
-    }
-  })]
+  plugins: [
+    cloudflare({
+      output: "server",
+      config: { inspectorPort: 9230 },
+    }),
+  ],
 });
 ```
 
 ## Worker entrypoint
 
-Set `worker.entrypoint` in `cloudflare.config.ts` to the module that handles requests. You can use:
+In `cloudflare.config.ts`, set `worker.entrypoint` to the module that handles requests. Use one of these formats:
 
-- Paths relative to Vite's root: `./src/worker.ts`.
-- Absolute paths: `/foo/worker.ts`.
-- Package specifiers: `@tanstack/react-start/server-entry`.
+- A path relative to the Vite project root, such as `./src/worker.ts`
+- An absolute path, such as `/app/src/worker.ts`
+- A package export, such as `@tanstack/react-start/server-entry`
 
-```ts title="cloudflare.config.ts" {7}
-import { defineConfig } from "cf/config";
-
-export default defineConfig({
-  worker: {
-    name: "your-site",
-    compatibilityDate: "2026-12-18",
-    entrypoint: "./src/worker.ts",
-  },
-});
-```
-
-If you write your own Worker, export a `fetch` handler:
-
-```ts title="src/worker.ts"
-export default {
-  fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    return new Response(`Running ${url.pathname} in ${navigator.userAgent}!`);
-  },
-} satisfies ExportedHandler<Env>;
-```
+The [sample Worker](#manual-install) uses only the `request` argument. The second argument to `fetch` gives you access to your Worker's bindings. The third gives you the execution context.
 
 ## Node.js compatibility
 
@@ -246,12 +165,30 @@ export default defineConfig({
 });
 ```
 
-Then use the `node:*` import syntax in your server-side code:
+If you use TypeScript, install the Node.js types and add `node` to `compilerOptions.types` in your [Worker's `tsconfig.json`](#manual-install):
 
-```js
-import { Buffer } from 'node:buffer';
+```sh
+npm install -D @types/node
+```
+
+Use the `node:` prefix when you import a built-in module. For example, this Worker uses `Buffer` to count the bytes in the request path:
+
+```ts title="src/worker.ts"
+import { Buffer } from "node:buffer";
+
+export default {
+  fetch(request) {
+    const { pathname } = new URL(request.url);
+    return Response.json({ bytes: Buffer.byteLength(pathname) });
+  },
+} satisfies ExportedHandler<Env>;
 ```
 
 ## Static assets
 
-For server and hybrid builds, the adapter sets an immutable cache header for assets under [`build.assetsDir`](https://vite.dev/config/build-options#build-assetsdir).
+For server and hybrid builds, browsers can cache files in [`build.assetsDir`](https://vite.dev/config/build-options#build-assetsdir) for a year. To change the cache policy, define a rule for that path in `public/_headers`. For example, this rule limits caching to one hour for the default assets directory:
+
+```text title="public/_headers"
+/assets/*
+  Cache-Control: public, max-age=3600
+```

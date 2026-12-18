@@ -1,0 +1,214 @@
+---
+title: Shared adapter options
+description: Configure the build output, request handler, prerendering, and local request logs.
+tableOfContents:
+  maxHeadingLevel: 3
+---
+
+In `vite.config.ts`, pass an options object to your [adapter](/adapters/). This example configures Netlify to serve a static home page and send other requests to your handler:
+
+```ts title="vite.config.ts"
+import netlify from "@vite-deploy/netlify";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [
+    netlify({
+      output: "hybrid",
+      handlerEntrypoint: "./src/handler.ts",
+      prerender: { entrypoint: "./src/prerender.ts" },
+    }),
+  ],
+});
+```
+
+The [prerender entrypoint](#prerenderentrypoint) lists the paths to generate. The [request handler](#importmetaenvprerender) returns the content for each path. For a complete walkthrough, see [Prerender pages](/prerendering/).
+
+## `output`
+
+**Type:** `"server" | "static" | "hybrid"` (required)
+
+[Choose when to render pages](/outputs/). Use `"server"` to handle requests as they arrive, `"static"` to publish only files, or `"hybrid"` to prerender some pages and handle other requests on the server.
+
+For `"server"` and `"hybrid"`, the Node adapter also requires [`serverEntrypoint`](/adapters/node/#serverentrypoint).
+
+## `handlerEntrypoint`
+
+**Type:** `string | URL`
+
+Netlify, Node.js, and Vercel require `handlerEntrypoint`. On Cloudflare, set [`worker.entrypoint`](/adapters/cloudflare/#worker-entrypoint) in `cloudflare.config.ts`.
+
+Set `handlerEntrypoint` to the module that handles requests. All adapters accept an object with a `fetch` method as the default export. The method takes a `Request` and returns a `Response` or `Promise<Response>`.
+
+- On Netlify, `fetch` also receives the [request context](/adapters/netlify/#read-the-request-context).
+- On Node.js, you can use a [Node.js request listener](/adapters/node/#handlerentrypoint) in place of `fetch`.
+
+### Entrypoint formats
+
+Use any of these formats for `handlerEntrypoint`, `serverEntrypoint`, and `prerender.entrypoint`:
+
+| Format | Example |
+| --- | --- |
+| Path relative to the Vite project root | `"./src/handler.ts"` |
+| Absolute path | `"/app/src/handler.ts"` |
+| Package export | `"@tanstack/react-start/server-entry"` |
+| File URL relative to `vite.config.ts` | `new URL("./src/handler.ts", import.meta.url)` |
+
+If Vite reports `Entry module ... cannot be external`, add the package name to `ssr.noExternal` in `vite.config.ts`. This setting tells Vite to [bundle the package with your app](/framework-authors/#configure-a-sample-app).
+
+## `prerender`
+
+For static and hybrid builds, set `prerender` to generate files from your handler. If you omit `prerender`, the build skips this step. Server builds don't support `prerender`.
+
+This example requests the French version of each page and saves each HTML page in its own directory:
+
+```ts title="vite.config.ts"
+import netlify from "@vite-deploy/netlify";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [
+    netlify({
+      output: "static",
+      handlerEntrypoint: "./src/handler.ts",
+      prerender: {
+        entrypoint: "./src/prerender.ts",
+        headers: new Headers({ "Accept-Language": "fr" }),
+        format: "directory",
+      },
+    }),
+  ],
+});
+```
+
+### `prerender.entrypoint`
+
+**Type:** `string | URL`
+
+If you set `prerender`, you must specify an `entrypoint`. The module's default export must be an object with a `getStaticPaths()` method. The method returns an array of paths (`string[]`) or a promise that resolves to that array (`Promise<string[]>`).
+
+To prerender only the home page, use this entrypoint:
+
+```ts title="src/prerender.ts"
+import type { PrerenderEntrypoint } from "@vite-deploy/netlify";
+
+export default {
+  getStaticPaths() {
+    return ["/"];
+  },
+} satisfies PrerenderEntrypoint;
+```
+
+To load paths from an API, make `getStaticPaths()` asynchronous. This example fetches sample posts from JSONPlaceholder and selects the first three. Your handler must serve `/posts/1`, `/posts/2`, and `/posts/3`.
+
+```ts title="src/prerender.ts"
+import type { PrerenderEntrypoint } from "@vite-deploy/netlify";
+
+export default {
+  async getStaticPaths() {
+    const response = await fetch("https://jsonplaceholder.typicode.com/posts");
+    if (!response.ok) {
+      throw new Error(`Couldn't load posts: ${response.status}`);
+    }
+
+    const posts: { id: number }[] = await response.json();
+    return posts.slice(0, 3).map((post) => `/posts/${post.id}`);
+  },
+} satisfies PrerenderEntrypoint;
+```
+
+Vite Deploy adds missing leading slashes and removes duplicate paths. It ignores query strings and fragments when naming files, so `/products?page=1` and `/products?page=2` produce the same filename. To generate separate files, use distinct paths such as `/products/1` and `/products/2`.
+
+### `prerender.headers`
+
+**Type:** `Headers`
+
+Use `prerender.headers` to send the same headers to your handler for every path you prerender. With the [French language setting](#prerender) and the [home page entrypoint](#prerenderentrypoint), this handler generates a home page that displays **Bienvenue**:
+
+```ts title="src/handler.ts"
+import type { ExportedHandler } from "@vite-deploy/netlify";
+
+export default {
+  fetch(request) {
+    const language = request.headers.get("Accept-Language");
+    const title = language === "fr" ? "Bienvenue" : "Welcome";
+    return new Response(`<h1>${title}</h1>`, {
+      headers: { "Content-Type": "text/html" },
+    });
+  },
+} satisfies ExportedHandler;
+```
+
+Every visitor gets the same generated page, regardless of their browser's language. To serve multiple languages, prerender a separate path for each one, such as `/fr/` and `/en/`.
+
+### `prerender.format`
+
+**Type:** `"file" | "directory"` (default: `"file"`)
+
+Choose the format your host expects for HTML pages:
+
+- Use `"file"` if your host serves `about.html` at `/about`.
+- Use `"directory"` if your host expects `about/index.html` at `/about`. See the [static build example](#prerender).
+
+For HTML pages, return `Content-Type: text/html`. Both formats save `/` as `index.html` and `/about/` as `about/index.html`. For other content types, use a path with the file extension you want, such as `/feed.xml`.
+
+## `import.meta.env.PRERENDER`
+
+Use `import.meta.env.PRERENDER` to run code only when you generate pages. Test the value directly. A strict comparison to `true` can skip the code in hybrid builds.
+
+This example also checks `import.meta.env.DEV` so you can open `/` during development. In production, Netlify serves the generated home page and sends other requests to the handler:
+
+```ts title="src/handler.ts"
+import type { ExportedHandler } from "@vite-deploy/netlify";
+
+export default {
+  fetch(request) {
+    const { pathname } = new URL(request.url);
+    if (pathname === "/" && (import.meta.env.DEV || import.meta.env.PRERENDER)) {
+      return new Response("<h1>Home</h1>", {
+        headers: { "Content-Type": "text/html" },
+      });
+    }
+    return new Response(`Live route: ${pathname}`);
+  },
+} satisfies ExportedHandler;
+```
+
+To generate the file, include `/` in [`getStaticPaths()`](#prerenderentrypoint). The flag alone doesn't add a route to the build.
+
+## `requestLoggingLevel`
+
+**Type:** `"info" | "silent"` (default: Vite's log level)
+
+On Netlify, Node.js, and Vercel, you can turn off request logs during development, preview, and prerendering. For example, if your app already logs requests, use this setting to avoid duplicate entries:
+
+```ts title="vite.config.ts" {9}
+import netlify from "@vite-deploy/netlify";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [
+    netlify({
+      output: "server",
+      handlerEntrypoint: "./src/handler.ts",
+      requestLoggingLevel: "silent",
+    }),
+  ],
+});
+```
+
+To control production logs, configure your server or host.
+
+## TypeScript
+
+To use `import.meta.env.PRERENDER` in TypeScript, open the `tsconfig.json` file for your handler. Add `vite/client` and your adapter's `/types` export to `compilerOptions.types`. Keep any existing entries. This example uses the Netlify adapter:
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "types": ["vite/client", "@vite-deploy/netlify/types"]
+  }
+}
+```
+
+For Cloudflare, also include the [generated Worker types](/adapters/cloudflare/#manual-install).

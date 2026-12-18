@@ -1,228 +1,56 @@
 ---
-title: Outputs
-tableOfContents:
-  maxHeadingLevel: 4
+title: Choose an output mode
+description: Compare static, server, and hybrid builds and choose the entrypoints your app needs.
 ---
 
-Vite Deploy allows you to render your Vite project statically (SSG), on-demand (SSR) or both (hybrid).
+In `vite.config.ts`, set the adapter's `output` option to control when your app renders pages. Generate pages at build time if every visitor sees the same content between builds. Render pages on request if they depend on a session cookie or live data.
+
+| Output mode | When to use it | Example |
+| --- | --- | --- |
+| [Static](#static-ssg) | You can generate every page at build time. | A documentation site |
+| [Server](#server-ssr) | Your app handles requests without prerendering pages. | A private dashboard or an API |
+| [Hybrid](#hybrid) | You want to generate some pages and serve others on request. | A public home page and a private dashboard |
+
+The [quick start](/quick-start/#new-project) uses server mode. During development, Vite runs your request handler in all three modes. To test the mode you chose, stop the development server and preview a production build:
+
+```sh
+npx vite build
+npx vite preview
+```
 
 ## Entrypoints
 
-A Vite Deploy project is wired together through up to three entrypoints. Each one is a regular module that Vite builds: you can write it yourself, import it from a package, or have a framework provide it.
+An entrypoint is a module that Vite uses to build part of your app. Your adapter and output mode determine which entrypoints you need:
 
-- **Handler entrypoint:** answers HTTP requests. This is your application: a `fetch` handler (or, for the Node adapter, optionally a Node style handler). It runs in dev, during prerendering, and at runtime in production.
-- **Prerender entrypoint:** lists which routes to render to static HTML at build time. Required only when prerendering is involved.
-- **Server entrypoint:** boots the production server (e.g. `http.createServer`, `Deno.serve`, `Bun.serve`). Only some adapters need one, most platforms (Cloudflare, Netlify, Vercel) provide their own runtime so you don't write a server entrypoint there.
-
-Below is a recap of which entrypoints each output requires:
-
-| Output               | Static | Server | Hybrid |
-| -------------------- | ------ | ------ | ------ |
-| Handler entrypoint   | Yes    | Yes    | Yes    |
-| Prerender entrypoint | Yes    | No     | Yes    |
-| Server entrypoint\*  | No     | Yes    | Yes    |
-
-\* Only required by adapters that produce a standalone server (currently the [Node adapter](/adapters/node/)).
+- **Request handler:** Every adapter needs a module that takes a request and returns a response. On Cloudflare, set [`worker.entrypoint`](/adapters/cloudflare/#worker-entrypoint). On other hosts, set [`handlerEntrypoint`](/configuration/#handlerentrypoint).
+- **Prerender entrypoint:** To generate pages from your handler, set [`prerender.entrypoint`](/configuration/#prerenderentrypoint) to a module that lists the paths to generate. If you omit this option, Vite Deploy skips prerendering, even in static or hybrid mode.
+- **Server entrypoint:** For server and hybrid builds with the Node adapter, set [`serverEntrypoint`](/adapters/node/#serverentrypoint) to the module that starts your production server. Cloudflare, Netlify, and Vercel run the server for you.
 
 ## How each output works
 
-In development, every output uses the request handler to answer requests. They differ only in what the build produces.
-
 ### Static (SSG)
 
-1. The [prerender entrypoint](#prerenderentrypoint) is called to determine which routes should be rendered statically.
-2. A request is sent for each route, handled by the request handler, and the result is stored as static HTML.
-3. The server bundle is discarded — only static files remain.
+For static site generation (SSG), [set `output` to `"static"`](/prerendering/#build-a-static-site). Your host serves the [pages you prerender](/prerendering/) and your other static files. It doesn't run your request handler.
+
+For example, if you generate only `/` and `/about`, a request for `/account` returns `404` in preview, even if it worked during development. To update a generated page, rebuild and redeploy the site.
 
 ### Server (SSR)
 
-1. Some adapters require a separate [server entrypoint](/adapters/node/#serverentrypoint) for production; if so, it's bundled.
-2. The build keeps both client and server bundles. Nothing is prerendered.
+For server-side rendering (SSR), set `output` to `"server"`. Your handler can read a session cookie, look up the visitor's account, and return a personalized page. It can also return data, such as a JSON response.
 
 ### Hybrid
 
-1. The [prerender entrypoint](#prerenderentrypoint) is called to determine which routes should be rendered statically.
-2. A request is sent for each route, handled by the request handler, and the result is stored as static HTML.
-3. Some adapters require a separate [server entrypoint](/adapters/node/#serverentrypoint) for production; if so, it's bundled.
-4. The server bundle is kept so on-demand routes still work at runtime.
+To prerender some routes and handle the rest on the server, set `output` to `"hybrid"`. For example, [prerender the home page](/prerendering/) and let the server return the current time at `/api/time`.
+
+If you run your own server, [check for a matching file first](/adapters/node/#static-assets). Otherwise, the handler might render the page again on every request.
 
 ## Configuration reference
 
-### `output`
+See the [shared options](/configuration/) for types, defaults, and examples:
 
-<p>**Type:** `"static" | "server" | "hybrid"`</p>
-
-Specifies the output target for builds:
-
-```js title="vite.config.js" {7}
-import netlify from "@vite-deploy/netlify";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-    plugins: [netlify({
-        // ...
-        output: "hybrid"
-    })]
-});
-```
-
-### `prerender`
-
-<p>
-**Type:** `PrerenderOptions | undefined`<br/>
-**Default:** `undefined`
-</p>
-
-Specifies options related to prerendering. Can only be specified if [`output`](#output) is set to `"static"` or `"hybrid"`:
-
-```js title="vite.config.js" {7-8}
-import netlify from "@vite-deploy/netlify";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-    plugins: [netlify({
-        // ...
-        output: "static",
-        prerender: { /* ... */ }
-    })]
-});
-```
-
-#### `prerender.entrypoint`
-
-<p>**Type:** `string | URL`</p>
-
-Specifies the module that lists the routes to prerender. It accepts:
-
-- Paths relative to Vite's root: `./src/prerender.ts`.
-- Absolute paths: `/foo/prerender.ts`.
-- Package specifiers: `@my-pkg/prerender`.
-- URLs: `new URL("./src/prerender.ts", import.meta.url)`.
-
-```js title="vite.config.js" {9}
-import netlify from "@vite-deploy/netlify";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-    plugins: [netlify({
-        // ...
-        output: "static",
-        prerender: {
-            entrypoint: "./src/prerender.ts"
-        }
-    })]
-});
-```
-
-The module must return a `PrerenderEntrypoint`, which lists URLs to prerender. It is processed by Vite:
-
-```ts title="src/prerender.ts"
-import type { PrerenderEntrypoint } from "@vite-deploy/netlify";
-
-export default {
-    getStaticPaths() {
-        return ["/"];
-    },
-} satisfies PrerenderEntrypoint;
-```
-
-`getStaticPaths()` can also be asynchronous.
-
-#### `prerender.headers`
-
-<p>
-**Type:** `Headers | undefined`<br/>
-**Default:** `undefined`
-</p>
-
-Specifies headers attached to each request the build sends to your handler during prerendering. Useful for flagging prerender requests so the handler can branch on them, or for supplying credentials your handler expects:
-
-```js title="vite.config.js" {10}
-import netlify from "@vite-deploy/netlify";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-    plugins: [netlify({
-        // ...
-        output: "static",
-        prerender: {
-            // ...
-            headers: new Headers([["x-foo", "bar"]])
-        }
-    })]
-});
-```
-
-These headers can then be retrieved during the request:
-
-```ts title="src/handler.ts"
-import type { ExportedHandler } from "@vite-deploy/netlify";
-
-export default {
-    fetch(request) {
-        if (request.headers.has("x-foo")) {
-            // ...
-        }
-        // ...
-    },
-} satisfies ExportedHandler;
-
-```
-
-#### `prerender.format`
-
-<p>
-**Type:** `"directory" | "file"`<br/>
-**Default:** `"file"`
-</p>
-
-Specifies the output file format of each page:
-
-- `"file"`: Vite Deploy will generate an HTML file named for each page route. (e.g. `/foo` and `/foo.html` both build the file `/foo.html`).
-- `"directory"`: Vite Deploy will generate a directory with a nested `index.html` file for each page. (e.g. `/foo` and `/foo.html` both build the file `/foo/index.html`).
-
-```js title="vite.config.js" {10}
-import netlify from "@vite-deploy/netlify";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-    plugins: [netlify({
-        // ...
-        output: "static",
-        prerender: {
-            // ...
-            format: "directory"
-        }
-    })]
-});
-```
-
-## `import.meta.env.PRERENDER`
-
-In addition to [built-in Vite environment variables](https://vite.dev/guide/env-and-mode.html), Vite Deploy exposes `import.meta.env.PRERENDER`.
-
-It's a boolean indicating whether the file is running during prerendering. Vite replaces it with `true` or `false` at build time, so the unused branch is dead-code-eliminated and never ships.
-
-This is useful, for example, to expose some routes for prerendering only in [hybrid builds](#hybrid):
-
-```ts title="src/handler.ts" {6-8}
-import type { ExportedHandler } from "@vite-deploy/netlify";
-import { Hono } from "hono";
-
-const app = new Hono();
-
-if (import.meta.env.DEV || import.meta.env.PRERENDER) {
-  app.get("/", (c) => c.html("<div>foo</div>"));
-}
-
-app.get(
-  "*",
-  (c) =>
-    new Response(
-      `Running ${new URL(c.req.url).pathname} in ${navigator.userAgent}!`,
-    ),
-);
-
-export default app satisfies ExportedHandler;
-
-```
+- [Select the build output](/configuration/#output)
+- [Configure prerendering](/configuration/#prerender)
+- [List paths to render](/configuration/#prerenderentrypoint)
+- [Send headers during the build](/configuration/#prerenderheaders)
+- [Choose file or directory URLs](/configuration/#prerenderformat)
+- [Detect prerendering in your handler](/configuration/#importmetaenvprerender)

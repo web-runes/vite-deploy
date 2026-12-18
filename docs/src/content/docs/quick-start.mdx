@@ -1,100 +1,142 @@
 ---
 title: Quick start
+description: Run a sample app locally, preview a production build, or add Vite Deploy to an existing app.
 ---
 
 import PackageManagerTabs from "../../components/PackageManagerTabs.astro"
 import { Steps, Tabs, TabItem } from "@astrojs/starlight/components"
 
-This guide gets you from zero to a running Vite Deploy dev server. Pick [New project](#new-project) to scaffold a starter for your host, or [Existing project](#existing-project) if you already have a Vite app.
+Vite Deploy uses an adapter to build your app for a specific host. Each adapter is a Vite plugin.
+
+To try Vite Deploy locally, [run a sample app](#new-project) and preview the production build. If you already have a Vite app, [add an adapter to your project](#existing-project).
+
+## Before you begin
+
+Install Node.js and npm. We recommend Node.js 24.22 or a later 24.x release for all four starters. If you use Cloudflare, check the [supported Node.js versions](/adapters/cloudflare/#installation).
+
+The download command uses `npx`, which comes with npm. To install dependencies and run scripts, you can use npm, pnpm, or Yarn.
 
 ## New project
 
 <Steps>
 
-1. Download a basic template for your favorite host:
+1. Select the tab for your host. If you haven't chosen a host or plan to run your own server, select **Node.js**. Run the command to download the starter into `my-app`:
 
     <Tabs>
       <TabItem label="Cloudflare" icon="cloudflare">
         ```sh
-        npx giget@latest gh:web-runes/vite-deploy/examples/cloudflare-server
+        npx giget@latest gh:web-runes/vite-deploy/examples/cloudflare-server my-app
         ```
       </TabItem>
       <TabItem label="Netlify" icon="netlify">
         ```sh
-        npx giget@latest gh:web-runes/vite-deploy/examples/netlify-server
+        npx giget@latest gh:web-runes/vite-deploy/examples/netlify-server my-app
         ```
       </TabItem>
-      <TabItem label="Node" icon="node">
+      <TabItem label="Node.js" icon="node">
         ```sh
-        npx giget@latest gh:web-runes/vite-deploy/examples/node-server
+        npx giget@latest gh:web-runes/vite-deploy/examples/node-server my-app
         ```
       </TabItem>
       <TabItem label="Vercel" icon="vercel">
         ```sh
-        npx giget@latest gh:web-runes/vite-deploy/examples/vercel-server
+        npx giget@latest gh:web-runes/vite-deploy/examples/vercel-server my-app
         ```
       </TabItem>
     </Tabs>
 
-2. Install dependencies:
+2. Change to the project directory:
+
+    ```sh
+    cd my-app
+    ```
+
+3. Install dependencies and start the development server:
 
     <PackageManagerTabs>
       <Fragment slot="npm">
         ```sh
         npm install
-        ```
-      </Fragment>
-      <Fragment slot="pnpm">
-        ```sh
-        pnpm install
-        ```
-      </Fragment>
-      <Fragment slot="yarn">
-        ```sh
-        yarn install
-        ```
-      </Fragment>
-    </PackageManagerTabs>
-
-3. Start the development server:
-
-    <PackageManagerTabs>
-      <Fragment slot="npm">
-        ```sh
         npm run dev
         ```
       </Fragment>
       <Fragment slot="pnpm">
         ```sh
+        pnpm install
         pnpm dev
         ```
       </Fragment>
       <Fragment slot="yarn">
         ```sh
+        yarn install
         yarn dev
         ```
       </Fragment>
     </PackageManagerTabs>
 
+4. In your browser, open the local URL that Vite displays in the terminal. Check these two paths:
+
+    | Path | Expected response |
+    | --- | --- |
+    | `/` | A page that displays `foo` |
+    | `/anything` | Text that starts with `Running /anything in` |
+
+    The request handler generates both responses. For Cloudflare, you can edit the handler in `src/worker.ts`. For the other hosts, edit `src/handler.ts`.
+
+5. Press `Ctrl+C` to stop the development server. Build the app and start the preview server:
+
+    <PackageManagerTabs>
+      <Fragment slot="npm">
+        ```sh
+        npm run build
+        npm run preview
+        ```
+      </Fragment>
+      <Fragment slot="pnpm">
+        ```sh
+        pnpm build
+        pnpm preview
+        ```
+      </Fragment>
+      <Fragment slot="yarn">
+        ```sh
+        yarn build
+        yarn preview
+        ```
+      </Fragment>
+    </PackageManagerTabs>
+
+6. Open the preview URL and check both paths again. When you finish, press `Ctrl+C` to stop the preview server.
+
 </Steps>
 
 ## Existing project
 
-Already have a Vite project? Each adapter ships a manual install guide that walks through adding it to an existing config:
+Vite Deploy requires Vite 8. In the project root, check your Vite version:
 
-- [Cloudflare](/adapters/cloudflare/#manual-install)
+```sh
+npx vite --version
+```
+
+If you use an earlier version, [upgrade Vite](https://vite.dev/guide/migration). Then follow the guide for your host to add the plugin to `vite.config.ts` and test a request handler:
+
+- [Cloudflare Workers](/adapters/cloudflare/#manual-install)
 - [Netlify](/adapters/netlify/#manual-install)
-- [Node](/adapters/node/#manual-install)
+- [Node.js, Bun, or Deno](/adapters/node/#manual-install)
 - [Vercel](/adapters/vercel/#manual-install)
 
 ## Next steps
 
-Once your dev server is running:
-
-- Pick an [output mode](/outputs/) (static, server, or hybrid) depending on whether you want SSG, SSR, or both.
-- Follow the [deployment guide](/deploy/) for your host to ship to production.
-- Browse the [integration guides](/integrate-with/) to wire Vite Deploy up with Hono, Express, or TanStack Start.
+- [Choose an output mode](/outputs/) to control when your app renders pages.
+- [Use your framework's routes](/integrate-with/) in place of the sample handler.
+- [Deploy your app](/deploy/).
 
 ## Examples
 
-We have a few examples you can check out [on GitHub](https://github.com/web-runes/vite-deploy/tree/main/examples).
+You can download any project in the [examples directory](https://github.com/web-runes/vite-deploy/tree/main/examples). For example, to try hybrid output on Node.js, run this command:
+
+```sh
+npx giget@latest gh:web-runes/vite-deploy/examples/node-hybrid my-hybrid-app
+```
+
+Change to `my-hybrid-app`, then follow the [installation and preview steps](#new-project) starting at step 3.

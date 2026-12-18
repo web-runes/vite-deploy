@@ -1,89 +1,36 @@
 ---
-title: Comparison
+title: Compare Vite Deploy with other tools
+description: Decide when to use a Vite Deploy adapter, a framework integration, or a plugin from your host.
+sidebar:
+  label: Compare tools
 ---
 
-Every tool has tradeoffs. This page will help you understand if Vite Deploy is a good fit for what you're building.
-
-A typical Vite project moves through four stages: you write code, run it in **dev**, **build** for production, then **deploy** the build to a host that **runs** it. The easiest way to tell the tools below apart is to ask which of those stages they touch.
-
-While we aim to provide an accurate and fair comparison, please note that this page may not capture every nuance or recent update of each library. We recommend reviewing the official documentation and trying out each solution to make the most informed decision for your specific use case.
+Use Vite Deploy to package an existing request handler for a [supported host](/deploy/). If your framework provides an adapter for your host, check its deployment guide first.
 
 ## Astro
 
-**[Astro](https://astro.build) is a framework.** It's how you write a content-driven site (pages, components, content collections) and it ships its own deploy adapters for Cloudflare, Netlify, Node, and Vercel.
-
-Key differences:
-
-- Vite Deploy isn't comparable to Astro itself, only to Astro's deploy adapters.
-- An Astro adapter does *more* than a Vite Deploy adapter: it also wires up Astro-specific features like image optimization and sessions.
-- Astro decides what gets prerendered and how. Vite Deploy doesn't get to.
-
-If you're using Astro **you won't use Vite Deploy directly**. An Astro adapter could use Vite Deploy under the hood, but that's an implementation detail you wouldn't need to think about.
+For an Astro site, use [Astro's deployment adapters](https://docs.astro.build/en/guides/on-demand-rendering/). Astro lets you choose which pages to render on request and which to generate at build time.
 
 ## Cloudflare Vite plugin
 
-**The [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/) (`@cloudflare/vite-plugin`) is the official Cloudflare integration for Vite.** It handles `vite dev`, `vite build`, and `vite preview`, running your code inside `workerd` (the same runtime Cloudflare uses in production) at every stage so local and preview behavior match what ships.
-
-Key differences:
-
-- Vite Deploy's Cloudflare adapter wraps the plugin and adds prerendering (static and hybrid output) on top of what the plugin already provides.
-- Vite Deploy gives you the same configuration shape across every host it supports, so you don't have to learn a different plugin per platform.
-
-**We recommend using Vite Deploy directly.**
+The [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/) runs your app in the Workers runtime during development and builds it for Cloudflare. To prerender selected routes with Vite Deploy, use the [Cloudflare adapter](/adapters/cloudflare/). It includes the plugin, so you only need one entry in your Vite configuration.
 
 ## Netlify Vite plugin
 
-**The [Netlify Vite plugin](https://docs.netlify.com/build/frameworks/framework-setup-guides/vite/) (`@netlify/vite-plugin`) is a dev-time integration.** It emulates the Netlify platform (functions, edge functions, blob storage, the Cache API, image CDN, redirects, and more) inside `vite dev`, so you can develop against Netlify-specific features without running the Netlify CLI.
-
-Key differences:
-
-- The Netlify plugin handles *dev* (emulating Netlify primitives). Vite Deploy handles *deploy* (turning your build into something Netlify can run).
-- For build, the Netlify plugin currently only supports [TanStack Start](https://tanstack.com/start/latest) projects.
-- Vite Deploy's Netlify adapter wraps the plugin, adds prerendering, and gives your handler access to Netlify's request context.
-
-We are looking into upstreaming improvements from Vite Deploy into the Netlify Vite plugin. **We recommend using Vite Deploy directly.**
+Use the [Netlify Vite plugin](https://www.npmjs.com/package/@netlify/vite-plugin) to test Netlify features locally or build an app with one of its supported frameworks. To package your own `fetch` handler as a Netlify Function, use the [Netlify adapter](/adapters/netlify/). It includes the plugin and passes Netlify request context to your handler.
 
 ## Nitro
 
-**[Nitro](https://nitro.build/) is a server framework.** It turns your Vite project into a production server and can deploy it to Node.js, Cloudflare Workers, Deno, Bun, AWS Lambda, Vercel, Netlify, and more. The minimum contract is the same as Vite Deploy: `export default` a `fetch` handler.
+Choose [Nitro](https://nitro.build/) if you want a server framework that provides routing, storage, caching, and deployment presets. With Vite Deploy, your app or framework handles routing and data access.
 
-Key differences:
+## srvx
 
-- Nitro v3 made routing, storage, and caching opt-in (behind flags or util imports), so it's no longer opinionated by default on those. But it still contains code for every host it supports and for features like storage and tasks even if you only want the deploy aspect.
-- Nitro covers more ground than Vite Deploy (storage, tasks, caching primitives) and you pay for that surface area in terms of download size. Vite Deploy only does the deployment.
-
-**Use Nitro if you want its broader server toolkit.** Use Vite Deploy if you already have a handler (or a framework) and just want a deployment layer.
-
-## SRVX
-
-**[SRVX](https://srvx.h3.dev/) is a runtime helper.** It lets one Web-standard `fetch` handler run on Node.js, Deno, and Bun with the same code, papering over each runtime's HTTP differences. It has zero dependencies and ships a small CLI for watching, logging, and serving static files.
-
-Key differences:
-
-- SRVX cares about *how a server runs*. Vite Deploy cares about *getting your Vite project ready to ship*. They sit at different stages.
-- SRVX doesn't build or bundle anything, it only handles the request layer at runtime.
-
-These tools pair well. **Use SRVX when you need to convert between `fetch` and Node `http` handlers across runtimes**. Vite Deploy handles the deployment build on top of that. Vite Deploy's Node-based examples already use SRVX.
+Use [srvx](https://srvx.h3.dev/) to run an HTTP server or convert between `fetch` handlers and Node.js request listeners. In the [Node.js starter](https://github.com/web-runes/vite-deploy/tree/main/examples/node-server), Vite Deploy builds the server and `srvx` lets `node:http` call the app's `fetch` handler.
 
 ## Universal Deploy
 
-**[Universal Deploy](https://github.com/universal-deploy/universal-deploy) is a behind-the-scenes convention.** It defines a shared format that frameworks use to describe their server entry and routing, and that deployment providers read to wire up deployments so a new framework doesn't need to ship custom integration code for every host (and vice versa).
-
-Key differences:
-
-- Universal Deploy is plumbing for framework and provider authors, not something you install in an app. Vite Deploy is what you use in your project.
-- Universal Deploy is the *convention*; Vite Deploy is one *implementation* of deployment adapters.
-- Both inform [the ongoing discussion](https://github.com/vitejs/ecosystem/issues/3) on a Vite-native deployment story.
-
-**Use Vite Deploy directly in your project.** Universal Deploy is intended to be adopted by frameworks and deployment providers behind the scenes.
+If you maintain a framework, [Universal Deploy](https://github.com/universal-deploy/universal-deploy) describes a shared interface for frameworks and hosting providers. To support Vite Deploy, [export a request handler](/framework-authors/#export-a-request-handler) that an app can pass to its adapter.
 
 ## Vike
 
-**[Vike](https://vike.dev/) is a framework.** It builds on Vite to give you page routing, data fetching, layouts, and server-side rendering (SSR): a full meta-framework, designed to lock you in as little as possible. It supports static, server-rendered, and single-page-app builds.
-
-Key differences:
-
-- Vike is a framework; Vite Deploy isn't comparable to Vike itself, only to its deployment piece.
-- Vike recently added built-in deployment via `+server.js` files, powered by Universal Deploy.
-
-**Use Vike if you need a meta-framework** with routing, data, and server rendering. Use Vite Deploy if you already have a server handler and just need a deployment layer.
+Use [Vike](https://vike.dev/) if you need page routing, layouts, data loading, and server rendering. For an existing Vike app, follow Vike's deployment guide.
