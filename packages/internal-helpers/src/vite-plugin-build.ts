@@ -1,21 +1,30 @@
 // Source: https://github.com/cloudflare/workers-sdk/blob/4d4d2c25e3a7b677ef1b9aa430e058cad9285558/packages/vite-plugin-cloudflare/src/build.ts
 
-import { existsSync, readdirSync, readFileSync, unlinkSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { VITE_ENVIRONMENT_NAMES } from "@vite-deploy/internal-helpers";
-import type { Manifest, Plugin, ResolvedConfig } from "vite";
+import type {
+	BuildEnvironment,
+	Manifest,
+	Plugin,
+	ResolvedConfig,
+	ViteBuilder,
+} from "vite";
 import packageJson from "../package.json" with { type: "json" };
 
 const PACKAGE_NAME = packageJson.name;
 const CLIENT_FALLBACK_ENTRY_VIRTUAL_MODULE = `virtual:${PACKAGE_NAME}/client-fallback-entry`;
 const RESOLVED_CLIENT_FALLBACK_ENTRY_VIRTUAL_MODULE = `\0${CLIENT_FALLBACK_ENTRY_VIRTUAL_MODULE}`;
-const CLIENT_FALLBACK_ENTRY_NAME = "__client_fallback_entry__";
 
 /**
  * A Vite plugin which coordinates the environments build and allows
  * building a Vite project without client assets.
  */
-export function createBuildPlugin(): Plugin {
+export function createBuildPlugin({
+	clientFirst = false,
+}: {
+	clientFirst?: boolean;
+} = {}): Plugin {
 	return {
 		name: `${PACKAGE_NAME}:build`,
 		sharedDuringBuild: true,
@@ -34,13 +43,21 @@ export function createBuildPlugin(): Plugin {
 			filter: {
 				id: new RegExp(`^(${RESOLVED_CLIENT_FALLBACK_ENTRY_VIRTUAL_MODULE})$`),
 			},
-			// If there are no client assets, use empty this virtual module as entry. It will be
-			// removed after the client environment is built.
 			handler() {
 				return "";
 			},
 		},
-		config() {
+		generateBundle(_, bundle) {
+			for (const [file, chunk] of Object.entries(bundle)) {
+				if (
+					chunk.type === "chunk" &&
+					chunk.facadeModuleId === RESOLVED_CLIENT_FALLBACK_ENTRY_VIRTUAL_MODULE
+				)
+					delete bundle[file];
+			}
+		},
+		config(config) {
+			if (config.builder?.buildApp) return;
 			return {
 				builder: {
 					async buildApp(builder) {
@@ -52,53 +69,49 @@ export function createBuildPlugin(): Plugin {
 							throw new Error("Missing environments");
 						}
 
-						if (!serverEnv.isBuilt) {
+						if (!clientFirst && !serverEnv.isBuilt) {
 							await builder.build(serverEnv);
 						}
-						if (clientEnv.isBuilt) return;
-
-						const defaultHtmlPath = join(builder.config.root, "index.html");
-						const hasClientEntry =
-							clientEnv.config.build.rolldownOptions.input ||
-							existsSync(defaultHtmlPath);
-						const entryWorkerBuildDirectory = resolve(
-							serverEnv.config.root,
-							serverEnv.config.build.outDir,
-						);
-						const entryWorkerManifest = loadViteManifest(
-							entryWorkerBuildDirectory,
-						);
-						const importedAssetPaths =
-							getImportedAssetPaths(entryWorkerManifest);
-
-						if (hasClientEntry) {
-							await builder.build(clientEnv);
-						} else if (
-							importedAssetPaths.size ||
-							getHasPublicAssets(builder.config)
-						) {
-							clientEnv.config.build.rolldownOptions.input =
-								CLIENT_FALLBACK_ENTRY_VIRTUAL_MODULE;
-							clientEnv.config.build.rolldownOptions.logLevel = "silent";
-							clientEnv.config.build.rolldownOptions.output = {
-								entryFileNames: CLIENT_FALLBACK_ENTRY_NAME,
-							};
-
-							await builder.build(clientEnv);
-
-							const fallbackEntryPath = resolve(
-								clientEnv.config.root,
-								clientEnv.config.build.outDir,
-								CLIENT_FALLBACK_ENTRY_NAME,
+						if (!clientEnv.isBuilt) {
+							await buildClient(
+								builder,
+								clientEnv,
+								clientFirst ? undefined : serverEnv,
 							);
-
-							unlinkSync(fallbackEntryPath);
+						}
+						if (clientFirst && !serverEnv.isBuilt) {
+							await builder.build(serverEnv);
 						}
 					},
 				},
 			};
 		},
 	};
+}
+
+async function buildClient(
+	builder: ViteBuilder,
+	client: BuildEnvironment,
+	server: BuildEnvironment | undefined,
+) {
+	const { root, build, input } = client.config;
+	const options = build.rolldownOptions;
+	if (
+		input ||
+		options.input ||
+		build.lib ||
+		existsSync(join(root, "index.html"))
+	) {
+		await builder.build(client);
+		return;
+	}
+	if (server && !getHasPublicAssets(builder.config)) {
+		const directory = resolve(server.config.root, server.config.build.outDir);
+		if (!getImportedAssetPaths(loadViteManifest(directory)).size) return;
+	}
+	options.input = CLIENT_FALLBACK_ENTRY_VIRTUAL_MODULE;
+	options.logLevel = "silent";
+	await builder.build(client);
 }
 
 function getHasPublicAssets({

@@ -7,30 +7,19 @@ import {
 	isRunnableDevEnvironment,
 	type Plugin,
 	type ResolvedConfig,
-	type RunnableDevEnvironment,
 } from "vite";
 import packageJson from "../package.json" with { type: "json" };
 import { VITE_ENVIRONMENT_NAMES } from "./constants.js";
 import type { PublicHandlerOptions } from "./types.js";
-import { getTimeStat } from "./utils.js";
+import { getTimeStat, importBuildEntry } from "./utils.js";
 
 const PACKAGE_NAME = packageJson.name;
 
 interface Options
 	extends PublicHandlerOptions,
 		Pick<MiddlewareOptions, "onRequest"> {
-	/**
-	 * Retrieves the handler module in development.
-	 */
-	getDevMod: (params: {
-		serverEnvironment: RunnableDevEnvironment;
-	}) => Promise<Record<string, any>>;
-	/**
-	 * Retrieves the handler module in preview (and prerendering).
-	 */
-	getPreviewMod: (params: {
-		outputDir: string;
-	}) => Promise<Record<string, any>>;
+	devEntry: string;
+	previewEntry: string;
 }
 
 interface MiddlewareOptions {
@@ -139,7 +128,7 @@ export function createHandlerPlugin(options: Options): Plugin {
 							if (!isRunnableDevEnvironment(serverEnvironment)) {
 								throw new Error("Non runnable server env");
 							}
-							return options.getDevMod({ serverEnvironment });
+							return serverEnvironment.runner.import(options.devEntry);
 						},
 						onRequest: options.onRequest,
 						onResponse,
@@ -154,12 +143,13 @@ export function createHandlerPlugin(options: Options): Plugin {
 			});
 			let mod: Record<string, any> | undefined;
 			try {
-				mod = await options.getPreviewMod({
-					outputDir: resolve(
+				mod = await importBuildEntry(
+					resolve(
 						config.root,
 						config.environments[VITE_ENVIRONMENT_NAMES.server].build.outDir,
 					),
-				});
+					options.previewEntry,
+				);
 				// When running vite preview on static builds, the module isn't there anymore.
 				// In this case, we return 404
 			} catch {}

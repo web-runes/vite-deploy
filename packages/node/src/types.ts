@@ -9,16 +9,13 @@ import type {
 
 interface SharedServerOptions {
 	/**
-	 * Required if {@link Options.output|output} is set to `"server"` or `"hybrid"`.
-	 * Specifies what module should be used. It accepts:
+	 * The module that starts your production server and serves static files.
+	 * Required for server and hybrid builds. You can specify the module with:
 	 *
 	 * - Paths relative to Vite's root: `./src/server.ts`.
 	 * - Absolute paths: `/foo/server.ts`.
 	 * - Package specifiers: `@my-pkg/server`.
 	 * - URLs: `new URL("./src/server.ts", import.meta.url)`.
-	 *
-	 * The module can contain anything. You need to implement what you'll need for your production
-	 * server needs, including serving static assets.
 	 */
 	serverEntrypoint: Entrypoint;
 }
@@ -26,31 +23,37 @@ interface SharedServerOptions {
 interface ServerOptions extends _ServerOptions, SharedServerOptions {}
 interface HybridOptions extends _HybridOptions, SharedServerOptions {}
 
+/**
+ * Options for the Node.js adapter.
+ */
 export type Options = (ServerOptions | StaticOptions | HybridOptions) &
 	PublicHandlerOptions & {
 		/**
-		 * Specifies what module should be used. It accepts:
+		 * The request handler module. Its default export must implement
+		 * {@link ExportedHandler}. You can specify the module with:
 		 *
 		 * - Paths relative to Vite's root: `./src/handler.ts`.
 		 * - Absolute paths: `/foo/handler.ts`.
 		 * - Package specifiers: `@my-pkg/handler`.
 		 * - URLs: `new URL("./src/handler.ts", import.meta.url)`.
-		 *
-		 * The module must return a {@link ExportedHandler}, which handles requests.
 		 */
 		handlerEntrypoint: Entrypoint;
 	};
 
+/**
+ * The default export of a Node.js request handler module.
+ * Provide a `fetch` method or a Node.js request listener.
+ */
 export type ExportedHandler =
 	| {
 			/**
-			 * Handles requests.
+			 * Returns a response for a Web API request.
 			 */
 			fetch: (request: Request) => Response | Promise<Response>;
 	  }
 	| {
 			/**
-			 * Handles requests.
+			 * Handles a Node.js HTTP request and writes to the response.
 			 */
 			handler: RequestListener;
 	  };

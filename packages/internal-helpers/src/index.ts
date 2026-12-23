@@ -9,6 +9,7 @@ export type {
 	ServerOptions,
 	StaticOptions,
 } from "./types.js";
+export { validatePlugin } from "./validate-plugin.js";
 export { createBuildPlugin } from "./vite-plugin-build.js";
 export { createHandlerPlugin } from "./vite-plugin-handler.js";
 export { createPrerenderPlugin } from "./vite-plugin-prerender.js";

@@ -20,11 +20,11 @@ npx vite preview
 
 ## Entrypoints
 
-An entrypoint is a module that Vite uses to build part of your app. Your adapter and output mode determine which entrypoints you need:
+An entrypoint is a module that Vite uses to build part of your app. Your [adapter guide](/adapters/) explains which entrypoints you need for your output mode.
 
-- **Request handler:** Every adapter needs a module that takes a request and returns a response. On Cloudflare, set [`worker.entrypoint`](/adapters/cloudflare/#worker-entrypoint). On other hosts, set [`handlerEntrypoint`](/configuration/#handlerentrypoint).
+- **Request handler:** Every adapter needs a module that takes a request and returns a response.
 - **Prerender entrypoint:** To generate pages from your handler, set [`prerender.entrypoint`](/configuration/#prerenderentrypoint) to a module that lists the paths to generate. If you omit this option, Vite Deploy skips prerendering, even in static or hybrid mode.
-- **Server entrypoint:** For server and hybrid builds with the Node adapter, set [`serverEntrypoint`](/adapters/node/#serverentrypoint) to the module that starts your production server. Cloudflare, Netlify, and Vercel run the server for you.
+- **Server entrypoint:** If you run your own production server, use a [separate module](/adapters/node/#serverentrypoint) to start it.
 
 ## How each output works
 

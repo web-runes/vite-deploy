@@ -229,6 +229,9 @@ importers:
       '@astrojs/vite-plugin-astro':
         specifier: ^0.1.3
         version: 0.1.3(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
+      '@cloudflare/vite-plugin':
+        specifier: ^2.1.1
+        version: 2.1.1(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(workerd@1.20261216.1)
       '@vite-deploy/cloudflare':
         specifier: ^0.2.0
         version: link:../../packages/cloudflare
@@ -251,6 +254,9 @@ importers:
         specifier: ^1.0.8
         version: 1.0.8
     devDependencies:
+      '@cloudflare/vite-plugin':
+        specifier: ^2.1.1
+        version: 2.1.1(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(workerd@1.20261216.1)
       '@types/express':
         specifier: ^5.0.6
         version: 5.0.6
@@ -273,6 +279,9 @@ importers:
         specifier: ^4.13.23
         version: 4.13.23
     devDependencies:
+      '@cloudflare/vite-plugin':
+        specifier: ^2.1.1
+        version: 2.1.1(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(workerd@1.20261216.1)
       '@vite-deploy/cloudflare':
         specifier: ^0.2.0
         version: link:../../packages/cloudflare
@@ -288,6 +297,9 @@ importers:
 
   examples/cloudflare-hybrid:
     devDependencies:
+      '@cloudflare/vite-plugin':
+        specifier: ^2.1.1
+        version: 2.1.1(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(workerd@1.20261216.1)
       '@vite-deploy/cloudflare':
         specifier: ^0.2.0
         version: link:../../packages/cloudflare
@@ -303,6 +315,9 @@ importers:
 
   examples/cloudflare-server:
     devDependencies:
+      '@cloudflare/vite-plugin':
+        specifier: ^2.1.1
+        version: 2.1.1(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(workerd@1.20261216.1)
       '@vite-deploy/cloudflare':
         specifier: ^0.2.0
         version: link:../../packages/cloudflare
@@ -318,6 +333,9 @@ importers:
 
   examples/cloudflare-static:
     devDependencies:
+      '@cloudflare/vite-plugin':
+        specifier: ^2.1.1
+        version: 2.1.1(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(workerd@1.20261216.1)
       '@vite-deploy/cloudflare':
         specifier: ^0.2.0
         version: link:../../packages/cloudflare
@@ -355,6 +373,9 @@ importers:
         specifier: ^3.25.76
         version: 3.25.76
     devDependencies:
+      '@cloudflare/vite-plugin':
+        specifier: ^2.1.1
+        version: 2.1.1(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(workerd@1.20261216.1)
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
@@ -395,6 +416,9 @@ importers:
       '@astrojs/vite-plugin-astro':
         specifier: ^0.1.3
         version: 0.1.3(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
+      '@netlify/vite-plugin':
+        specifier: ^3.2.0
+        version: 3.2.0(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@10.2.2)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@10.2.2)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
       '@vite-deploy/netlify':
         specifier: ^0.3.3
         version: link:../../packages/netlify
@@ -414,6 +438,9 @@ importers:
         specifier: ^1.0.8
         version: 1.0.8
     devDependencies:
+      '@netlify/vite-plugin':
+        specifier: ^3.2.0
+        version: 3.2.0(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@10.2.2)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@10.2.2)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
       '@types/express':
         specifier: ^5.0.6
         version: 5.0.6
@@ -433,6 +460,9 @@ importers:
         specifier: ^4.13.23
         version: 4.13.23
     devDependencies:
+      '@netlify/vite-plugin':
+        specifier: ^3.2.0
+        version: 3.2.0(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@10.2.2)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@10.2.2)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
       '@vite-deploy/netlify':
         specifier: ^0.3.3
         version: link:../../packages/netlify
@@ -445,6 +475,9 @@ importers:
 
   examples/netlify-hybrid:
     devDependencies:
+      '@netlify/vite-plugin':
+        specifier: ^3.2.0
+        version: 3.2.0(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@10.2.2)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@10.2.2)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
       '@vite-deploy/netlify':
         specifier: ^0.3.3
         version: link:../../packages/netlify
@@ -457,6 +490,9 @@ importers:
 
   examples/netlify-server:
     devDependencies:
+      '@netlify/vite-plugin':
+        specifier: ^3.2.0
+        version: 3.2.0(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@10.2.2)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@10.2.2)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
       '@vite-deploy/netlify':
         specifier: ^0.3.3
         version: link:../../packages/netlify
@@ -469,6 +505,9 @@ importers:
 
   examples/netlify-static:
     devDependencies:
+      '@netlify/vite-plugin':
+        specifier: ^3.2.0
+        version: 3.2.0(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@10.2.2)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@10.2.2)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
       '@vite-deploy/netlify':
         specifier: ^0.3.3
         version: link:../../packages/netlify
@@ -503,6 +542,9 @@ importers:
         specifier: ^3.25.76
         version: 3.25.76
     devDependencies:
+      '@netlify/vite-plugin':
+        specifier: ^3.2.0
+        version: 3.2.0(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@10.2.2)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@10.2.2)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
@@ -932,8 +974,8 @@ importers:
         specifier: ^6.1.2
         version: 6.1.2
       '@netlify/vite-plugin':
-        specifier: ^3.1.0
-        version: 3.1.0(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@10.2.2)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@10.2.2)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
+        specifier: ^3.2.0
+        version: 3.2.0(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@10.2.2)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@10.2.2)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
       '@vite-deploy/internal-helpers':
         specifier: ^0.2.3
         version: link:../internal-helpers
@@ -2343,8 +2385,8 @@ packages:
     resolution: {integrity: sha512-LwPy3VpwMTETniJEgLr67yP8Rt8eORZaQ/NwVXhOOkv9q1F2SANSoJbfkhEmyLpwQ/aoPTAi0bULBDlFHXwEQA==}
     engines: {node: '>=22.12.0'}
 
-  '@netlify/vite-plugin@3.1.0':
-    resolution: {integrity: sha512-tZtWDQcpV1z+eSS6f/68L5Xns/+vGuBf5P4E6G4z0V+Naec/cJsSIKS0hT91wzozpVBPkad2EVfb69aImsTseQ==}
+  '@netlify/vite-plugin@3.2.0':
+    resolution: {integrity: sha512-A9BoNyflfL86EfKakSNqyJ/jBjRqK1dA5cr4vQwfpMi8ovinSQtsl+TcpmuaC5X8GsdvWputE7eGVwxppncEEw==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       vite: ^5 || ^6 || ^7 || ^8
@@ -7598,7 +7640,7 @@ snapshots:
 
   '@netlify/types@3.3.1': {}
 
-  '@netlify/vite-plugin@3.1.0(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@10.2.2)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@10.2.2)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))':
+  '@netlify/vite-plugin@3.2.0(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@10.2.2)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@10.2.2)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@netlify/dev': 5.2.5(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@10.2.2)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@10.2.2)))
       '@netlify/dev-utils': 6.1.1

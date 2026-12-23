@@ -23,9 +23,7 @@ Open the local URL that Vite displays. Check that `/` shows the welcome page and
 
 ## Build and preview
 
-Stop the development server. In [vite.config.ts](./vite.config.ts), copy the `build-client-first` plugin from the [Netlify configuration](https://vite-deploy.web-runes.dev/integrate-with/tanstack-start/#netlify-and-vercel) into the `plugins` array after `netlify()`. Keep the example's hybrid output settings so the build prerenders the home page.
-
-In the example directory, build the app and start the preview server:
+Stop the development server. In the example directory, build the app and start the preview server:
 
 ```sh
 pnpm build

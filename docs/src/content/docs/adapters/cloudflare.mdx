@@ -22,38 +22,39 @@ To run a sample Worker locally, select **Cloudflare** in the [quick start](/quic
 
 ### Manual install
 
-The adapter requires Vite 8 and includes `@cloudflare/vite-plugin`.
+The adapter requires Vite 8 and `@cloudflare/vite-plugin` `^2.1.1`.
 
 <Steps>
 
-1. Install the adapter and the Cloudflare CLI:
+1. Install the Cloudflare Vite plugin, the adapter, and the Cloudflare CLI:
 
     <PackageManagerTabs>
       <Fragment slot="npm">
         ```sh
-        npm install -D @vite-deploy/cloudflare cf
+        npm install -D @cloudflare/vite-plugin @vite-deploy/cloudflare cf
         ```
       </Fragment>
       <Fragment slot="pnpm">
         ```sh
-        pnpm add -D @vite-deploy/cloudflare cf
+        pnpm add -D @cloudflare/vite-plugin @vite-deploy/cloudflare cf
         ```
       </Fragment>
       <Fragment slot="yarn">
         ```sh
-        yarn add -D @vite-deploy/cloudflare cf
+        yarn add -D @cloudflare/vite-plugin @vite-deploy/cloudflare cf
         ```
       </Fragment>
     </PackageManagerTabs>
 
-2. In `vite.config.ts`, add `cloudflare()` to the `plugins` array. If you already use `@cloudflare/vite-plugin`, replace its plugin call with the adapter. Pass your existing options to [`config`](#config), except for `viteEnvironment`.
+2. In `vite.config.ts`, register `cloudflare()` once before the adapter:
 
     ```ts title="vite.config.ts"
-    import cloudflare from "@vite-deploy/cloudflare";
+    import { cloudflare } from "@cloudflare/vite-plugin";
+    import deploy from "@vite-deploy/cloudflare";
     import { defineConfig } from "vite";
 
     export default defineConfig({
-      plugins: [cloudflare({ output: "server" })],
+      plugins: [cloudflare(), deploy({ output: "server" })],
     });
     ```
 
@@ -116,24 +117,29 @@ Stop the development server before you [build and deploy your Worker](/deploy/cl
 
 ## Options
 
-In `cloudflare()`, set [`output`](/configuration/#output) to `"server"`, `"static"`, or `"hybrid"`. To generate pages at build time, also set [`prerender`](/configuration/#prerender).
+In `deploy()`, set [`output`](/configuration/#output) to `"server"`, `"static"`, or `"hybrid"`. To generate pages at build time, also set [`prerender`](/configuration/#prerender).
 
-### `config`
+Keep the entry Worker enabled for static output. Vite Deploy uses it to render pages, then removes the Worker bundle and keeps the assets. If you prerender multiple apps in parallel, set `inspectorPort: 0` in `cloudflare()` to avoid port conflicts.
 
-**Type:** `Omit<PluginConfig, "viteEnvironment">` (optional)
+### `serverEnvironment`
 
-Use `config` to pass options to the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/). This example sets the inspector port to `9230`:
+**Type:** `string` (default: `"ssr"`)
 
-```ts title="vite.config.ts" {8}
-import cloudflare from "@vite-deploy/cloudflare";
+The [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/) uses `"ssr"` as the default Vite environment for the entry Worker, regardless of `worker.name` in `cloudflare.config.ts`.
+
+If you set `viteEnvironment.name` in `cloudflare()`, pass the same value to `serverEnvironment` in `deploy()`. Use the entry Worker's environment even if your app has auxiliary Workers:
+
+```ts title="vite.config.ts"
+import { cloudflare } from "@cloudflare/vite-plugin";
+import deploy from "@vite-deploy/cloudflare";
 import { defineConfig } from "vite";
+
+const serverEnvironment = "worker";
 
 export default defineConfig({
   plugins: [
-    cloudflare({
-      output: "server",
-      config: { inspectorPort: 9230 },
-    }),
+    cloudflare({ viteEnvironment: { name: serverEnvironment } }),
+    deploy({ output: "server", serverEnvironment }),
   ],
 });
 ```

@@ -8,6 +8,7 @@ import {
 	type ServerHandle,
 	startServer,
 } from "@vite-deploy/internal-helpers/test";
+import { assertFunctionBundle } from "./output.ts";
 
 const cwd = exampleDir("netlify-express");
 
@@ -41,7 +42,7 @@ describe("netlify-express", () => {
 		});
 
 		it("emits server function", () => {
-			assert.ok(existsSync(join(cwd, ".netlify/v1/functions/index.mjs")));
+			assertFunctionBundle(cwd);
 		});
 	});
 

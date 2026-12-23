@@ -1,12 +1,27 @@
+import { stat } from "node:fs/promises";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import type { Format } from "./types.js";
+
+export async function importBuildEntry(
+	outputDir: string,
+	name: string,
+): Promise<Record<string, any>> {
+	const url = pathToFileURL(join(outputDir, `${name}.mjs`));
+	const { mtimeNs } = await stat(url, { bigint: true });
+	url.searchParams.set("mtime", String(mtimeNs));
+	return import(url.href);
+}
 
 export async function getStaticPaths(
 	mod: Record<string, any>,
+	exportName = "default",
 ): Promise<Array<string>> {
-	if (!("default" in mod && "getStaticPaths" in mod.default)) {
+	const entry = mod[exportName];
+	if (typeof entry?.getStaticPaths !== "function") {
 		throw new Error("Prerender entrypoint returns an invalid shape");
 	}
-	const paths = await mod.default.getStaticPaths();
+	const paths = await entry.getStaticPaths();
 	if (!Array.isArray(paths) || !paths.every((e) => typeof e === "string")) {
 		throw new Error(
 			"Paths returned by getStaticPaths() are not an array of strings",

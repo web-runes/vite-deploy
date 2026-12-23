@@ -1,6 +1,5 @@
-import { rm, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 import {
 	createBuildPlugin,
 	createHandlerPlugin,
@@ -98,10 +97,8 @@ export function vercel({
 		createBuildPlugin(),
 		createHandlerPlugin({
 			requestLoggingLevel,
-			getDevMod: ({ serverEnvironment }) =>
-				serverEnvironment.runner.import(ENTRYPOINT_VIRTUAL_MODULE),
-			getPreviewMod: ({ outputDir }) =>
-				import(pathToFileURL(resolve(outputDir, `${MAIN_INPUT}.mjs`)).href),
+			devEntry: ENTRYPOINT_VIRTUAL_MODULE,
+			previewEntry: MAIN_INPUT,
 			onRequest: async ({ req, res, mod: unsafeMod }) => {
 				const mod = validateMod(unsafeMod);
 
@@ -137,19 +134,11 @@ export function vercel({
 		createPrerenderPlugin({
 			userOptions,
 			onBuildDone: async ({ output, serverEnvironment, clientEnvironment }) => {
+				if (output === "static") return;
 				const serverOutDir = resolve(
 					serverEnvironment.config.root,
 					serverEnvironment.config.build.outDir,
 				);
-
-				if (output === "static") {
-					// Clear server bundle
-					await rm(serverOutDir, {
-						force: true,
-						recursive: true,
-					});
-					return;
-				}
 
 				await writeFile(
 					resolve(serverOutDir, "../../config.json"),

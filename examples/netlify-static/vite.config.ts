@@ -1,9 +1,11 @@
-import netlify from "@vite-deploy/netlify";
+import netlify from "@netlify/vite-plugin";
+import deploy from "@vite-deploy/netlify";
 import { defineConfig } from "vite";
 
 export default defineConfig({
 	plugins: [
-		netlify({
+		netlify({ build: { enabled: true } }),
+		deploy({
 			output: "static",
 			prerender: {
 				entrypoint: "./src/prerender.ts",

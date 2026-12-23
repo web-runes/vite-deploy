@@ -5,15 +5,19 @@ tableOfContents:
   maxHeadingLevel: 3
 ---
 
-In `vite.config.ts`, pass an options object to your [adapter](/adapters/). This example configures Netlify to serve a static home page and send other requests to your handler:
+In `vite.config.ts`, pass an options object to your adapter. Check the [guide for your adapter](/adapters/) to see which options it supports and which entrypoints it requires.
+
+The examples on this page use the [Netlify adapter](/adapters/netlify/). This configuration serves a static home page and sends other requests to your handler:
 
 ```ts title="vite.config.ts"
-import netlify from "@vite-deploy/netlify";
+import netlify from "@netlify/vite-plugin";
+import deploy from "@vite-deploy/netlify";
 import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [
-    netlify({
+    netlify({ build: { enabled: true } }),
+    deploy({
       output: "hybrid",
       handlerEntrypoint: "./src/handler.ts",
       prerender: { entrypoint: "./src/prerender.ts" },
@@ -30,18 +34,11 @@ The [prerender entrypoint](#prerenderentrypoint) lists the paths to generate. Th
 
 [Choose when to render pages](/outputs/). Use `"server"` to handle requests as they arrive, `"static"` to publish only files, or `"hybrid"` to prerender some pages and handle other requests on the server.
 
-For `"server"` and `"hybrid"`, the Node adapter also requires [`serverEntrypoint`](/adapters/node/#serverentrypoint).
-
 ## `handlerEntrypoint`
 
 **Type:** `string | URL`
 
-Netlify, Node.js, and Vercel require `handlerEntrypoint`. On Cloudflare, set [`worker.entrypoint`](/adapters/cloudflare/#worker-entrypoint) in `cloudflare.config.ts`.
-
-Set `handlerEntrypoint` to the module that handles requests. All adapters accept an object with a `fetch` method as the default export. The method takes a `Request` and returns a `Response` or `Promise<Response>`.
-
-- On Netlify, `fetch` also receives the [request context](/adapters/netlify/#read-the-request-context).
-- On Node.js, you can use a [Node.js request listener](/adapters/node/#handlerentrypoint) in place of `fetch`.
+Specify the module that handles requests. All adapters accept an object with a `fetch` method as the default export. The method takes a `Request` and returns a `Response` or `Promise<Response>`.
 
 ### Entrypoint formats
 
@@ -60,25 +57,18 @@ If Vite reports `Entry module ... cannot be external`, add the package name to `
 
 For static and hybrid builds, set `prerender` to generate files from your handler. If you omit `prerender`, the build skips this step. Server builds don't support `prerender`.
 
-This example requests the French version of each page and saves each HTML page in its own directory:
+To request the French version of each page and save each HTML page in its own directory, update the `deploy()` call in `vite.config.ts`:
 
 ```ts title="vite.config.ts"
-import netlify from "@vite-deploy/netlify";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-  plugins: [
-    netlify({
-      output: "static",
-      handlerEntrypoint: "./src/handler.ts",
-      prerender: {
-        entrypoint: "./src/prerender.ts",
-        headers: new Headers({ "Accept-Language": "fr" }),
-        format: "directory",
-      },
-    }),
-  ],
-});
+deploy({
+  output: "static",
+  handlerEntrypoint: "./src/handler.ts",
+  prerender: {
+    entrypoint: "./src/prerender.ts",
+    headers: new Headers({ "Accept-Language": "fr" }),
+    format: "directory",
+  },
+})
 ```
 
 ### `prerender.entrypoint`
@@ -154,9 +144,9 @@ For HTML pages, return `Content-Type: text/html`. Both formats save `/` as `inde
 
 ## `import.meta.env.PRERENDER`
 
-Use `import.meta.env.PRERENDER` to run code only when you generate pages. Test the value directly. A strict comparison to `true` can skip the code in hybrid builds.
+In server code, `import.meta.env.PRERENDER` is `true` only while Vite Deploy generates pages. It's `false` during development and in the final server bundle.
 
-This example also checks `import.meta.env.DEV` so you can open `/` during development. In production, Netlify serves the generated home page and sends other requests to the handler:
+To serve the same routes during development, check `import.meta.env.DEV || import.meta.env.PRERENDER`. In this example, the handler renders `/` during development and prerendering. In production, your host serves the generated home page:
 
 ```ts title="src/handler.ts"
 import type { ExportedHandler } from "@vite-deploy/netlify";
@@ -180,28 +170,21 @@ To generate the file, include `/` in [`getStaticPaths()`](#prerenderentrypoint).
 
 **Type:** `"info" | "silent"` (default: Vite's log level)
 
-On Netlify, Node.js, and Vercel, you can turn off request logs during development, preview, and prerendering. For example, if your app already logs requests, use this setting to avoid duplicate entries:
+Set `requestLoggingLevel` to `"silent"` to turn off the adapter's request logs during development, preview, and prerendering. This avoids duplicate entries if your app already logs requests:
 
-```ts title="vite.config.ts" {9}
-import netlify from "@vite-deploy/netlify";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-  plugins: [
-    netlify({
-      output: "server",
-      handlerEntrypoint: "./src/handler.ts",
-      requestLoggingLevel: "silent",
-    }),
-  ],
-});
+```ts title="vite.config.ts" {4}
+deploy({
+  output: "server",
+  handlerEntrypoint: "./src/handler.ts",
+  requestLoggingLevel: "silent",
+})
 ```
 
 To control production logs, configure your server or host.
 
 ## TypeScript
 
-To use `import.meta.env.PRERENDER` in TypeScript, open the `tsconfig.json` file for your handler. Add `vite/client` and your adapter's `/types` export to `compilerOptions.types`. Keep any existing entries. This example uses the Netlify adapter:
+To use `import.meta.env.PRERENDER` in TypeScript, open the `tsconfig.json` file for your handler. Add `vite/client` and your adapter's `/types` export to `compilerOptions.types`. Keep any existing entries:
 
 ```json title="tsconfig.json"
 {
@@ -210,5 +193,3 @@ To use `import.meta.env.PRERENDER` in TypeScript, open the `tsconfig.json` file 
   }
 }
 ```
-
-For Cloudflare, also include the [generated Worker types](/adapters/cloudflare/#manual-install).

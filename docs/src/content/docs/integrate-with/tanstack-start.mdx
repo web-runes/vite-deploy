@@ -14,21 +14,19 @@ import { Tabs, TabItem } from "@astrojs/starlight/components"
 
 TanStack Start needs the client build to identify production scripts and server functions. If the server builds first, pages can fail to load or display `Server function info not found`.
 
-- For [Netlify and Vercel](#netlify-and-vercel) or [Node.js](#nodejs), include the `build-client-first` plugin after the adapter, as shown in the configuration for your host.
-- For [Cloudflare Workers](#cloudflare-workers), use the default build order.
-
-If you already customize `builder.buildApp`, include your other build steps in the plugin's `buildApp` function. Keep the client build before the server build.
+Use the configuration for [Netlify or Vercel](#netlify-and-vercel), [Cloudflare Workers](#cloudflare-workers), or [Node.js](#nodejs). If you customize `builder.buildApp`, keep your other build steps and build the client before the server.
 
 ## Netlify and Vercel
 
-In `vite.config.ts`, add the adapter for your host and the [build order plugin](#build-the-client-first) after the React plugin:
+In `vite.config.ts`, add the plugins for your host after the React plugin. Set `handlerEntrypoint` to TanStack Start's server entry:
 
 <Tabs>
   <TabItem label="Netlify" icon="netlify">
-    ```ts title="vite.config.ts" {3,13-26}
+    ```ts title="vite.config.ts" {1,4,14-18}
+    import netlify from "@netlify/vite-plugin";
     import tailwindcss from "@tailwindcss/vite";
     import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-    import netlify from "@vite-deploy/netlify";
+    import deploy from "@vite-deploy/netlify";
     import react from "@vitejs/plugin-react";
     import { defineConfig } from "vite";
 
@@ -38,20 +36,11 @@ In `vite.config.ts`, add the adapter for your host and the [build order plugin](
         tailwindcss(),
         tanstackStart(),
         react(),
-        netlify({
+        netlify({ build: { enabled: true } }),
+        deploy({
           output: "server",
           handlerEntrypoint: "@tanstack/react-start/server-entry",
         }),
-        {
-          name: "build-client-first",
-          config(config) {
-            config.builder ??= {};
-            config.builder.buildApp = async (builder) => {
-              await builder.build(builder.environments.client);
-              await builder.build(builder.environments.ssr);
-            };
-          },
-        },
       ],
     });
     ```
@@ -95,12 +84,13 @@ In `vite.config.ts`, add the adapter for your host and the [build order plugin](
 ## Cloudflare Workers
 
 1. [Install the Cloudflare adapter and `cf`](/adapters/cloudflare/#manual-install) and configure the generated Worker types.
-2. In `vite.config.ts`, add the Cloudflare adapter after the React plugin:
+2. In `vite.config.ts`, add the Cloudflare Vite plugin and the adapter after the React plugin:
 
-   ```ts title="vite.config.ts" {3,13}
+   ```ts title="vite.config.ts" {1,4,14-15}
+   import { cloudflare } from "@cloudflare/vite-plugin";
    import tailwindcss from "@tailwindcss/vite";
    import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-   import cloudflare from "@vite-deploy/cloudflare";
+   import deploy from "@vite-deploy/cloudflare";
    import react from "@vitejs/plugin-react";
    import { defineConfig } from "vite";
 
@@ -110,7 +100,8 @@ In `vite.config.ts`, add the adapter for your host and the [build order plugin](
        tailwindcss(),
        tanstackStart(),
        react(),
-       cloudflare({ output: "server" }),
+       cloudflare(),
+       deploy({ output: "server" }),
      ],
    });
    ```
@@ -130,7 +121,7 @@ In `vite.config.ts`, add the adapter for your host and the [build order plugin](
    });
    ```
 
-Cloudflare builds the client first, so you can [verify the build](#verify-the-build) without changing the build order.
+[Verify the build](#verify-the-build) before you deploy.
 
 ## Node.js
 

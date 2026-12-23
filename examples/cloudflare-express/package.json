@@ -13,6 +13,7 @@
 		"srvx": "^1.0.8"
 	},
 	"devDependencies": {
+		"@cloudflare/vite-plugin": "^2.1.1",
 		"@types/express": "^5.0.6",
 		"@vite-deploy/cloudflare": "^0.2.0",
 		"cf": "^1.1.0",
