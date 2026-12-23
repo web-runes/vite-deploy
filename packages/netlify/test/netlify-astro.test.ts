@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { before, describe, it } from "node:test";
 import {
 	exampleDir,
 	runBuild,
 	startServer,
 } from "@vite-deploy/internal-helpers/test";
+import { assertFunctionBundle } from "./output.ts";
 
 const cwd = exampleDir("netlify-astro");
 
@@ -27,7 +26,7 @@ describe("netlify-astro", () => {
 		before(async () => runBuild(cwd));
 
 		it("emits the Netlify function", () => {
-			assert.ok(existsSync(join(cwd, ".netlify/v1/functions/index.mjs")));
+			assertFunctionBundle(cwd);
 		});
 
 		it("renders a personalized greeting and serves scoped CSS in preview", async (t) => {

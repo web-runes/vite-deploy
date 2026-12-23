@@ -1,47 +1,57 @@
-import { rm, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { AsyncLocalStorage } from "node:async_hooks";
 import type { Context } from "@netlify/functions";
-import netlifyPlugin from "@netlify/vite-plugin";
+import type { BuildTarget } from "@netlify/vite-plugin";
 import {
 	createBuildPlugin,
 	createHandlerPlugin,
 	createPrerenderPlugin,
 	VITE_ENVIRONMENT_NAMES,
+	validatePlugin,
 } from "@vite-deploy/internal-helpers";
 import { parseCookie, parseSetCookie, serializeCookie } from "cookie-es";
 import { NodeRequest, sendNodeResponse } from "srvx/node";
-import type { Plugin } from "vite";
+import type { Plugin, PreviewServer, ViteDevServer } from "vite";
 import packageJson from "../package.json" with { type: "json" };
+import { addCacheRule, clearEntries, finalizeEntry } from "./deployment.js";
 import type { ExportedHandler, Options } from "./types.js";
 
 const PACKAGE_NAME = packageJson.name;
 const MAIN_INPUT = "index";
 const HANDLER_ENTRYPOINT_VIRTUAL_MODULE = `virtual:${PACKAGE_NAME}/handler-entrypoint`;
-const PRODUCTION_HANDLER_VIRTUAL_MODULE = `virtual:${PACKAGE_NAME}/production-handler`;
-const RESOLVED_PRODUCTION_HANDLER_VIRTUAL_MODULE = `\0${PRODUCTION_HANDLER_VIRTUAL_MODULE}`;
+const requestContext = new AsyncLocalStorage<Context>();
+const buildPlugin = ({ name }: Plugin) => name === "vite-plugin-netlify:build";
+
+function installContext({ httpServer }: ViteDevServer | PreviewServer) {
+	const netlify = globalThis.Netlify;
+	const original = Object.getOwnPropertyDescriptor(netlify, "context");
+	Object.defineProperty(netlify, "context", {
+		configurable: true,
+		enumerable: true,
+		get: () =>
+			requestContext.getStore() ?? original?.get?.call(netlify) ?? null,
+	});
+	httpServer?.once("close", () => {
+		if (original) Object.defineProperty(netlify, "context", original);
+	});
+}
 
 function validateMod(mod: Record<string, any>) {
-	if (!("default" in mod && "fetch" in mod.default)) {
+	if (typeof mod.default?.fetch !== "function") {
 		throw new Error("Handler entrypoint returns an invalid shape");
 	}
 	return mod as {
-		default: ExportedHandler;
+		default: ExportedHandler<BuildTarget>;
 	};
 }
 
-function parseBase64JSON<T = unknown>(header: any): T | undefined {
-	if (typeof header === "string") {
-		try {
-			return JSON.parse(Buffer.from(header, "base64").toString("utf8"));
-		} catch {}
-	}
-}
-
-function configPlugin(options: Pick<Options, "handlerEntrypoint">): Plugin {
+function configPlugin(
+	options: Pick<Options, "handlerEntrypoint" | "output">,
+): Plugin {
 	return {
 		name: `${PACKAGE_NAME}:config`,
 		sharedDuringBuild: true,
+		configureServer: installContext,
+		configurePreviewServer: installContext,
 		applyToEnvironment(environment) {
 			return environment.name === VITE_ENVIRONMENT_NAMES.server;
 		},
@@ -51,6 +61,34 @@ function configPlugin(options: Pick<Options, "handlerEntrypoint">): Plugin {
 					[VITE_ENVIRONMENT_NAMES.server]: {},
 				},
 			};
+		},
+		configResolved(config) {
+			validatePlugin(config, "netlify");
+			if (config.environments.ssr?.consumer !== "server") {
+				throw new Error(
+					'Set environments.ssr.consumer to "server" for @netlify/vite-plugin.',
+				);
+			}
+			if (typeof config.environments.ssr.build.ssr === "string") {
+				throw new Error(
+					"Remove the entry path from build.ssr or environments.ssr.build.ssr. Set handlerEntrypoint in @vite-deploy/netlify instead.",
+				);
+			}
+			if (
+				config.command === "build" &&
+				options.output !== "static" &&
+				!config.plugins.some(buildPlugin)
+			) {
+				throw new Error(
+					`Set build.enabled to true in @netlify/vite-plugin for ${options.output} output.`,
+				);
+			}
+		},
+		buildApp: {
+			order: "pre",
+			async handler(builder) {
+				await clearEntries(builder.config.root);
+			},
 		},
 		configEnvironment(name) {
 			if (name === VITE_ENVIRONMENT_NAMES.client) {
@@ -63,13 +101,7 @@ function configPlugin(options: Pick<Options, "handlerEntrypoint">): Plugin {
 			if (name === VITE_ENVIRONMENT_NAMES.server) {
 				return {
 					build: {
-						outDir: ".netlify/v1/functions",
-						rolldownOptions: {
-							input: {
-								[MAIN_INPUT]: PRODUCTION_HANDLER_VIRTUAL_MODULE,
-							},
-						},
-						manifest: true,
+						outDir: ".netlify/vite-deploy/server",
 						copyPublicDir: false,
 					},
 				};
@@ -77,84 +109,52 @@ function configPlugin(options: Pick<Options, "handlerEntrypoint">): Plugin {
 		},
 		resolveId: {
 			filter: {
-				id: new RegExp(
-					`^(${HANDLER_ENTRYPOINT_VIRTUAL_MODULE}|${PRODUCTION_HANDLER_VIRTUAL_MODULE})$`,
-				),
-			},
-			handler(id) {
-				if (id === HANDLER_ENTRYPOINT_VIRTUAL_MODULE) {
-					return this.resolve(options.handlerEntrypoint.toString());
-				}
-				return RESOLVED_PRODUCTION_HANDLER_VIRTUAL_MODULE;
-			},
-		},
-		// The shape of the handler and the expected Netlify function handler slightly differs
-		load: {
-			filter: {
-				id: new RegExp(`^(${RESOLVED_PRODUCTION_HANDLER_VIRTUAL_MODULE})$`),
+				id: new RegExp(`^${HANDLER_ENTRYPOINT_VIRTUAL_MODULE}$`),
 			},
 			handler() {
-				return `
-import handlerEntrypoint from "${HANDLER_ENTRYPOINT_VIRTUAL_MODULE}";
-
-export default handlerEntrypoint.fetch;
-
-export const config = {
-  name: "${PACKAGE_NAME} server handler",
-  generator: "${PACKAGE_NAME}@${packageJson.version}",
-  path: "/*",
-  preferStatic: true,
-};
-`;
+				return this.resolve(options.handlerEntrypoint.toString());
 			},
 		},
 	};
 }
 
 export function netlify({
-	config,
+	target = "function",
 	handlerEntrypoint,
 	requestLoggingLevel,
 	...userOptions
 }: Options): Array<Plugin> {
+	if ("config" in userOptions) {
+		throw new Error("Move config to netlify() from @netlify/vite-plugin.");
+	}
+	if (!handlerEntrypoint) {
+		throw new Error(
+			"Set handlerEntrypoint in @vite-deploy/netlify for every output mode.",
+		);
+	}
 	return [
-		...netlifyPlugin({
-			...config,
-			middleware: true,
-		}),
-		configPlugin({ handlerEntrypoint }),
-		createBuildPlugin(),
+		configPlugin({ handlerEntrypoint, output: userOptions.output }),
+		createBuildPlugin({ clientFirst: true }),
 		createHandlerPlugin({
 			requestLoggingLevel,
-			getDevMod: ({ serverEnvironment }) =>
-				serverEnvironment.runner.import(HANDLER_ENTRYPOINT_VIRTUAL_MODULE),
-			getPreviewMod: async ({ outputDir }) => {
-				// The production handler exports a default function instead of a `Fetchable`, normalize
-				const mod = await import(
-					pathToFileURL(resolve(outputDir, `${MAIN_INPUT}.mjs`)).href
-				);
-				return {
-					default: {
-						fetch: mod.default,
-					},
-				};
-			},
+			devEntry: HANDLER_ENTRYPOINT_VIRTUAL_MODULE,
+			previewEntry: MAIN_INPUT,
 			onRequest: async ({ req, res, mod: unsafeMod }) => {
 				const mod = validateMod(unsafeMod);
 
 				let request: Request | undefined;
 
 				try {
-					request = new NodeRequest({ req, res });
+					const currentRequest = new NodeRequest({ req, res });
+					request = currentRequest;
 
 					const context: Context = {
 						get url() {
-							// biome-ignore lint/style/noNonNullAssertion: request is defined at this stage
-							return new URL(request!.url);
+							return new URL(currentRequest.url);
 						},
 						// The dev server is a long running process, so promises will run even with a noop
 						waitUntil: () => {},
-						account: parseBase64JSON("x-nf-account-info") ?? {
+						account: {
 							id: "mock-netlify-account-id",
 						},
 						deploy: {
@@ -165,12 +165,12 @@ export function netlify({
 									: "mock-netlify-deploy-id",
 							published: false,
 						},
-						site: parseBase64JSON("x-nf-site-info") ?? {
+						site: {
 							id: "mock-netlify-site-id",
 							name: "mock-netlify-site.netlify.app",
 							url: new URL(request.url).origin,
 						},
-						geo: parseBase64JSON("x-nf-geo") ?? {
+						geo: {
 							city: "Mock City",
 							country: { code: "mock", name: "Mock Country" },
 							subdivision: { code: "SD", name: "Mock Subdivision" },
@@ -259,15 +259,13 @@ export function netlify({
 							);
 						},
 					};
-					Netlify = {
-						get context() {
-							return context;
-						},
-						env: Netlify.env,
-					};
-
-					const response = await mod.default.fetch(request, context);
-					await sendNodeResponse(res, response);
+					await requestContext.run(context, async () => {
+						const response =
+							target === "edge"
+								? await mod.default.fetch(currentRequest)
+								: await mod.default.fetch(currentRequest, context);
+						await sendNodeResponse(res, response);
+					});
 
 					return { type: "success" };
 				} catch (error) {
@@ -279,35 +277,14 @@ export function netlify({
 		}),
 		createPrerenderPlugin({
 			userOptions,
+			singleEntry: { name: MAIN_INPUT, id: HANDLER_ENTRYPOINT_VIRTUAL_MODULE },
 			onBuildDone: async ({ output, serverEnvironment, clientEnvironment }) => {
-				const serverOutDir = resolve(
-					serverEnvironment.config.root,
-					serverEnvironment.config.build.outDir,
-				);
-
-				if (output === "static") {
-					// Clear server bundle
-					await rm(serverOutDir, {
-						force: true,
-						recursive: true,
-					});
-					return;
+				const { root, plugins } = serverEnvironment.config;
+				if (output !== "static" || plugins.some(buildPlugin)) {
+					await finalizeEntry(root, target, output === "static");
 				}
-
-				await writeFile(
-					resolve(serverOutDir, "../config.json"),
-					JSON.stringify({
-						headers: [
-							{
-								for: `/${clientEnvironment.config.build.assetsDir}/*`,
-								values: {
-									"Cache-Control": "public, max-age=31536000, immutable",
-								},
-							},
-						],
-					}),
-					"utf-8",
-				);
+				if (output === "static") return;
+				await addCacheRule(root, clientEnvironment.config.build.assetsDir);
 			},
 		}),
 	];

@@ -22,6 +22,6 @@ To update the home page, rebuild and redeploy the app. The dashboard can show ch
 
 - **Your app handles requests.** All adapters accept a `fetch` method that takes a `Request` and returns a `Response` or `Promise<Response>`. If you change hosts, check that the runtime supports the APIs and bindings your handler uses.
 - **The adapter builds for one host.** Each [adapter](/adapters/) is a Vite plugin. All adapters use the same [options](/configuration/) to select an output mode and list paths to prerender.
-- **The host runs the server.** Cloudflare, Netlify, and Vercel start the server for you. With the [Node adapter](/adapters/node/), you decide how to start the server and serve files.
+- **You choose where the app runs.** [Deploy to a hosting platform or run your own server](/deploy/).
 
 [Compare Vite Deploy with other tools](/comparison/) to decide which parts of your app you want a framework or hosting provider to manage.

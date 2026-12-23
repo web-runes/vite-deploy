@@ -12,7 +12,7 @@ To try Vite Deploy locally, [run a sample app](#new-project) and preview the pro
 
 ## Before you begin
 
-Install Node.js and npm. We recommend Node.js 24.22 or a later 24.x release for all four starters. If you use Cloudflare, check the [supported Node.js versions](/adapters/cloudflare/#installation).
+Install Node.js and npm. We recommend Node.js 24.22 or a later 24.x release for all four starters.
 
 The download command uses `npx`, which comes with npm. To install dependencies and run scripts, you can use npm, pnpm, or Yarn.
 
@@ -81,7 +81,7 @@ The download command uses `npx`, which comes with npm. To install dependencies a
     | `/` | A page that displays `foo` |
     | `/anything` | Text that starts with `Running /anything in` |
 
-    The request handler generates both responses. For Cloudflare, you can edit the handler in `src/worker.ts`. For the other hosts, edit `src/handler.ts`.
+    To change either response, edit the starter's request handler in `src/handler.ts` or `src/worker.ts`.
 
 5. Press `Ctrl+C` to stop the development server. Build the app and start the preview server:
 
@@ -118,7 +118,7 @@ Vite Deploy requires Vite 8. In the project root, check your Vite version:
 npx vite --version
 ```
 
-If you use an earlier version, [upgrade Vite](https://vite.dev/guide/migration). Then follow the guide for your host to add the plugin to `vite.config.ts` and test a request handler:
+Follow the guide for your host to configure Vite and test a request handler:
 
 - [Cloudflare Workers](/adapters/cloudflare/#manual-install)
 - [Netlify](/adapters/netlify/#manual-install)

@@ -1,9 +1,11 @@
-import cloudflare from "@vite-deploy/cloudflare";
+import { cloudflare } from "@cloudflare/vite-plugin";
+import deploy from "@vite-deploy/cloudflare";
 import { defineConfig } from "vite";
 
 export default defineConfig({
 	plugins: [
-		cloudflare({
+		cloudflare(),
+		deploy({
 			output: "server",
 		}),
 	],

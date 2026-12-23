@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
+import { pathToFileURL } from "node:url";
 import {
 	exampleDir,
 	runBuild,
@@ -40,8 +41,15 @@ describe("netlify-server", () => {
 			assert.ok(existsSync(join(cwd, "dist/favicon.svg")));
 		});
 
-		it("emits server function", () => {
-			assert.ok(existsSync(join(cwd, ".netlify/v1/functions/index.mjs")));
+		it("packages the handler as a single Netlify Function", async () => {
+			const dir = join(cwd, ".netlify/v1/functions");
+			const entry = await import(
+				pathToFileURL(join(dir, "netlify-vite-plugin.mjs")).href
+			);
+			assert.match(entry.config.generator, /^@netlify\/vite-plugin@/);
+			assert.equal(entry.config.preferStatic, true);
+			assert.equal(typeof entry.default, "function");
+			assert.ok(!existsSync(join(dir, "index.mjs")));
 		});
 	});
 

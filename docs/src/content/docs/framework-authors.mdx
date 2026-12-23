@@ -49,13 +49,15 @@ In a Vite 8 app, install your framework from a local tarball or the registry. Th
 Use your package's server entry as the request handler. Add the package name to `ssr.noExternal` so Vite bundles the handler with the app:
 
 ```ts title="vite.config.ts"
-import netlify from "@vite-deploy/netlify";
+import netlify from "@netlify/vite-plugin";
+import deploy from "@vite-deploy/netlify";
 import { defineConfig } from "vite";
 
 export default defineConfig({
   ssr: { noExternal: ["my-framework"] },
   plugins: [
-    netlify({
+    netlify({ build: { enabled: true } }),
+    deploy({
       output: "server",
       handlerEntrypoint: "my-framework/server-entry",
     }),
@@ -92,14 +94,16 @@ Compile the module to `dist/prerender.js` and expose it alongside the handler:
 
 In the sample app, install the updated package. Configure hybrid output to prerender the home page and send other requests to your handler:
 
-```ts title="vite.config.ts" {8,10}
-import netlify from "@vite-deploy/netlify";
+```ts title="vite.config.ts" {10,12}
+import netlify from "@netlify/vite-plugin";
+import deploy from "@vite-deploy/netlify";
 import { defineConfig } from "vite";
 
 export default defineConfig({
   ssr: { noExternal: ["my-framework"] },
   plugins: [
-    netlify({
+    netlify({ build: { enabled: true } }),
+    deploy({
       output: "hybrid",
       handlerEntrypoint: "my-framework/server-entry",
       prerender: { entrypoint: "my-framework/prerender" },
@@ -108,7 +112,7 @@ export default defineConfig({
 });
 ```
 
-If your framework needs to run code only during prerendering, use [`import.meta.env.PRERENDER`](/configuration/#importmetaenvprerender) in modules that Vite builds for the server.
+To run code only during prerendering, check [`import.meta.env.PRERENDER`](/configuration/#importmetaenvprerender) in modules that Vite builds for the server.
 
 ## Test the integration
 
@@ -123,6 +127,6 @@ If you configured hybrid output, check that the build reports one prerendered ro
 
 ## Framework and adapter responsibilities
 
-Your framework routes requests, loads data, and renders pages. The adapter packages the app for a host and prerenders the paths you specify. Use the host or adapter settings to configure redirects and response headers.
+Your framework routes requests, loads data, and renders pages. The adapter prepares your app for its host and prerenders the paths you specify. Use the host or adapter settings to configure redirects and response headers.
 
 For background, see the [Vite ecosystem discussion on provider plugins](https://github.com/vitejs/ecosystem/issues/3).

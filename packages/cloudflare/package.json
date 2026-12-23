@@ -36,6 +36,7 @@
 	"homepage": "https://vite-deploy.web-runes.dev",
 	"license": "MIT",
 	"peerDependencies": {
+		"@cloudflare/vite-plugin": "^2.1.1",
 		"vite": "^8.0.0"
 	},
 	"devDependencies": {
@@ -43,7 +44,6 @@
 		"typescript": "7.0.2"
 	},
 	"dependencies": {
-		"@cloudflare/vite-plugin": "^2.1.1",
 		"@vite-deploy/internal-helpers": "^0.2.2"
 	}
 }

@@ -15,11 +15,11 @@ If your Vite app handles routing, you can [render Astro components in your `fetc
 
 ## Cloudflare Vite plugin
 
-The [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/) runs your app in the Workers runtime during development and builds it for Cloudflare. To prerender selected routes with Vite Deploy, use the [Cloudflare adapter](/adapters/cloudflare/). It includes the plugin, so you only need one entry in your Vite configuration.
+The [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/) runs your app in the Workers runtime during development and builds it for Cloudflare. The [Cloudflare adapter](/adapters/cloudflare/) adds support for prerendering selected routes.
 
 ## Netlify Vite plugin
 
-Use the [Netlify Vite plugin](https://www.npmjs.com/package/@netlify/vite-plugin) to test Netlify features locally or build an app with one of its supported frameworks. To package your own `fetch` handler as a Netlify Function, use the [Netlify adapter](/adapters/netlify/). It includes the plugin and passes Netlify request context to your handler.
+The [Netlify Vite plugin](https://www.npmjs.com/package/@netlify/vite-plugin) lets you test Netlify features locally and package your app for deployment. With the [Netlify adapter](/adapters/netlify/), you can test your own `fetch` handler with local request context and prerender selected routes.
 
 ## Nitro
 

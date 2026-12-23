@@ -51,7 +51,7 @@ export default {
 } satisfies ExportedHandler<Env>;
 ```
 
-If you see `The assignSocket method is not implemented`, check the `workerd` version in your lockfile. For [`ServerResponse.assignSocket()`](https://github.com/cloudflare/workerd/issues/6673), `srvx` requires `workerd` 1.20261216.1 or later. To get a compatible version, update `@cloudflare/vite-plugin` to 2.2.0 or later.
+If you see `The assignSocket method is not implemented`, check the `workerd` version in your lockfile. For [`ServerResponse.assignSocket()`](https://github.com/cloudflare/workerd/issues/6673), `srvx` requires `workerd` 1.20261216.1 or later.
 
 ### Netlify and Vercel
 
@@ -121,7 +121,7 @@ npm install express
    npx vite preview
    ```
 
-4. Open `/hello` at the preview URL. On Node.js, also [test the production server](/deploy/node/#test-the-production-server-locally).
+4. Open `/hello` at the preview URL and check that it returns `Hello from Express`.
 
 ## Examples
 

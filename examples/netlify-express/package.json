@@ -13,6 +13,7 @@
 		"srvx": "^1.0.8"
 	},
 	"devDependencies": {
+		"@netlify/vite-plugin": "^3.2.0",
 		"@types/express": "^5.0.6",
 		"@vite-deploy/netlify": "^0.3.3",
 		"typescript": "7.0.2",

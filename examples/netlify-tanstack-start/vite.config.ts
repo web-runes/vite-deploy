@@ -1,6 +1,7 @@
+import netlify from "@netlify/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-import netlify from "@vite-deploy/netlify";
+import deploy from "@vite-deploy/netlify";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
@@ -17,7 +18,8 @@ export default defineConfig({
 			srcDirectory: "src",
 		}),
 		viteReact(),
-		netlify({
+		netlify({ build: { enabled: true } }),
+		deploy({
 			output: "hybrid",
 			prerender: {
 				entrypoint: "./src/prerender.ts",

@@ -8,6 +8,7 @@ import {
 	type ServerHandle,
 	startServer,
 } from "@vite-deploy/internal-helpers/test";
+import { assertFunctionBundle } from "./output.ts";
 
 const cwd = exampleDir("netlify-hybrid");
 
@@ -43,7 +44,13 @@ describe("netlify-hybrid", () => {
 		});
 
 		it("emits server function for dynamic routes", () => {
-			assert.ok(existsSync(join(cwd, ".netlify/v1/functions/index.mjs")));
+			assertFunctionBundle(cwd);
+			const bundle = join(cwd, ".netlify/vite-deploy/server");
+			assert.ok(!existsSync(join(bundle, "prerender.mjs")));
+			assert.doesNotMatch(
+				readFileSync(join(bundle, "index.mjs"), "utf8"),
+				/getStaticPaths|<div>foo/,
+			);
 		});
 	});
 

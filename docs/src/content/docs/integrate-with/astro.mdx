@@ -25,9 +25,9 @@ Open the local URL that Vite displays. At `/`, the heading reads **Hello, Astro!
 
 ## Render a component
 
-In `vite.config.ts`, each example registers `astro()` from `@astrojs/vite-plugin-astro` alongside the [adapter for its host](/adapters/). The adapter sets the build entrypoints and output directories.
+In `vite.config.ts`, each example registers `astro()` from `@astrojs/vite-plugin-astro` alongside the [adapter for its host](/adapters/).
 
-The handler in `src/handler.ts` (`src/worker.ts` on Cloudflare) calls `renderToResponse()` from `@astrojs/runtime`. For example, the Node.js handler renders `src/Page.astro` at `/`:
+In your request handler, call `renderToResponse()` from `@astrojs/runtime`. For example, the Node.js handler renders `src/Page.astro` at `/`:
 
 ```ts title="src/handler.ts"
 import { renderToResponse } from "@astrojs/runtime";
@@ -56,4 +56,4 @@ npm run build
 npm run preview
 ```
 
-Open `/?name=Ada` at the preview URL. Check that the heading still reads **Hello, Ada!** and appears in purple. The production build serves the component's scoped styles as a separate stylesheet. On Node.js, [serve the client files](/adapters/node/#static-assets) before passing requests to the handler.
+Open `/?name=Ada` at the preview URL. Check that the heading still reads **Hello, Ada!** and appears in purple. The production build puts the component's scoped styles in a separate stylesheet.

@@ -43,7 +43,10 @@ describe("netlify-static", () => {
 		});
 
 		it("does not emit server function", () => {
-			assert.ok(!existsSync(join(cwd, ".netlify/v1/functions/index.mjs")));
+			assert.ok(
+				!existsSync(join(cwd, ".netlify/v1/functions/netlify-vite-plugin.mjs")),
+			);
+			assert.ok(!existsSync(join(cwd, ".netlify/vite-deploy/server")));
 		});
 	});
 

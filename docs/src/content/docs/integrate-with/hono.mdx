@@ -29,14 +29,9 @@ Start with a [Vite Deploy starter](/quick-start/#new-project) or [add an adapter
   </Fragment>
 </PackageManagerTabs>
 
-Replace the sample handler in the file for your host:
+Replace the sample handler in your project with a Hono app. This example serves an HTML page at `/` and a text response at `/hello`:
 
-- **Cloudflare Workers:** Use `src/worker.ts` or the file you specified in [`worker.entrypoint`](/adapters/cloudflare/#worker-entrypoint).
-- **Netlify, Node.js, and Vercel:** Use `src/handler.ts` or the file you specified in [`handlerEntrypoint`](/configuration/#handlerentrypoint).
-
-This example serves an HTML page at `/` and a text response at `/hello`:
-
-```ts title="src/handler.ts"
+```ts
 import { Hono } from "hono";
 
 const app = new Hono();
@@ -47,9 +42,7 @@ app.get("/hello", (c) => c.text("Hello from Hono"));
 export default app;
 ```
 
-## Run Hono on Node.js
-
-For server and hybrid builds, keep the [Node.js production server](/adapters/node/#manual-install) in `src/server.ts`. It converts `app.fetch` to a Node.js request listener. Start the server only in this module so that importing `src/handler.ts` doesn't open a second port.
+If you run your own server, start it in a [separate module](/adapters/node/#serverentrypoint) so that importing the Hono app doesn't open a second port.
 
 ## Verify the routes
 

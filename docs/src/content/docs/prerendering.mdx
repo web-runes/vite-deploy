@@ -110,8 +110,8 @@ If you only need the home page, you can deploy the app to a static host:
 
 ## Use another adapter
 
-For Cloudflare, Netlify, or Vercel, use the same `output` and `prerender` settings. Omit `serverEntrypoint` because the host runs the server.
+Start with the [configuration for your host](/adapters/). Copy the `output` and `prerender` settings from this tutorial and keep your adapter's other options.
 
-Import `PrerenderEntrypoint` from your adapter in `src/prerender.ts`. Copy the `fetch` method into your existing handler and keep the handler type for your host. On Cloudflare, edit `src/worker.ts`.
+Import `PrerenderEntrypoint` from your adapter in `src/prerender.ts`. Copy the `fetch` method into your existing handler and keep the handler type for your host.
 
 See the complete hybrid examples for [Cloudflare Workers](https://github.com/web-runes/vite-deploy/tree/main/examples/cloudflare-hybrid), [Netlify](https://github.com/web-runes/vite-deploy/tree/main/examples/netlify-hybrid), and [Vercel](https://github.com/web-runes/vite-deploy/tree/main/examples/vercel-hybrid).

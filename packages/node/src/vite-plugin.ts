@@ -1,6 +1,3 @@
-import { rm } from "node:fs/promises";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 import {
 	createBuildPlugin,
 	createHandlerPlugin,
@@ -97,10 +94,8 @@ export function node({
 		createBuildPlugin(),
 		createHandlerPlugin({
 			requestLoggingLevel,
-			getDevMod: ({ serverEnvironment }) =>
-				serverEnvironment.runner.import(HANDLER_ENTRYPOINT_VIRTUAL_MODULE),
-			getPreviewMod: ({ outputDir }) =>
-				import(pathToFileURL(resolve(outputDir, `${HANDLER_INPUT}.mjs`)).href),
+			devEntry: HANDLER_ENTRYPOINT_VIRTUAL_MODULE,
+			previewEntry: HANDLER_INPUT,
 			onRequest: async ({ req, res, mod: unsafeMod }) => {
 				const mod = validateMod(unsafeMod);
 
@@ -133,23 +128,6 @@ export function node({
 				}
 			},
 		}),
-		createPrerenderPlugin({
-			userOptions,
-			onBuildDone: async ({ output, serverEnvironment }) => {
-				if (output !== "static") return;
-
-				// Clear server bundle
-				await rm(
-					resolve(
-						serverEnvironment.config.root,
-						serverEnvironment.config.build.outDir,
-					),
-					{
-						force: true,
-						recursive: true,
-					},
-				);
-			},
-		}),
+		createPrerenderPlugin({ userOptions }),
 	];
 }

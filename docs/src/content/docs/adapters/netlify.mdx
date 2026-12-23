@@ -1,7 +1,7 @@
 ---
 type: package
 title: "@vite-deploy/netlify"
-description: Serve files on Netlify and handle dynamic requests with a Netlify Function.
+description: Serve files on Netlify and handle dynamic requests with a Function, Edge Function, or Server.
 githubURL: https://github.com/web-runes/vite-deploy/tree/main/packages/netlify/
 sidebar:
   label: Netlify
@@ -10,7 +10,7 @@ sidebar:
 import PackageManagerTabs from "../../../components/PackageManagerTabs.astro"
 import { Steps } from "@astrojs/starlight/components"
 
-The Netlify adapter packages your request handler as a Netlify Function for server and hybrid builds. During development, you can test the handler locally with sample values for the [request context](#read-the-request-context).
+Use the Netlify adapter to prerender pages and test your handler locally. For server and hybrid builds, the [Netlify Vite plugin](https://www.npmjs.com/package/@netlify/vite-plugin) packages the handler for your [deployment target](#target). Netlify's build support is experimental.
 
 ## Installation
 
@@ -20,41 +20,41 @@ To try the adapter in a sample app, select **Netlify** in the [quick start](/qui
 
 ### Manual install
 
-The adapter requires Vite 8 and includes `@netlify/vite-plugin`.
+The adapter requires Vite 8 and `@netlify/vite-plugin` `^3.2.0`.
 
 <Steps>
 
-1. Install the adapter:
+1. Install the Netlify Vite plugin and the adapter:
 
     <PackageManagerTabs>
       <Fragment slot="npm">
         ```sh
-        npm install -D @vite-deploy/netlify
+        npm install -D @netlify/vite-plugin @vite-deploy/netlify
         ```
       </Fragment>
       <Fragment slot="pnpm">
         ```sh
-        pnpm add -D @vite-deploy/netlify
+        pnpm add -D @netlify/vite-plugin @vite-deploy/netlify
         ```
       </Fragment>
       <Fragment slot="yarn">
         ```sh
-        yarn add -D @vite-deploy/netlify
+        yarn add -D @netlify/vite-plugin @vite-deploy/netlify
         ```
       </Fragment>
     </PackageManagerTabs>
 
-2. In `vite.config.ts`, add `netlify()` to the `plugins` array. If you already use `@netlify/vite-plugin`, replace its plugin call with the adapter. Pass your existing options to [`config`](#config), except for `middleware` and `build`.
-
-    Set `handlerEntrypoint` to the path of your request handler:
+2. In `vite.config.ts`, register `netlify()` once before the adapter. Set `handlerEntrypoint` to the path of your request handler:
 
     ```ts title="vite.config.ts"
-    import netlify from "@vite-deploy/netlify";
+    import netlify from "@netlify/vite-plugin";
+    import deploy from "@vite-deploy/netlify";
     import { defineConfig } from "vite";
 
     export default defineConfig({
       plugins: [
-        netlify({
+        netlify({ build: { enabled: true } }),
+        deploy({
           output: "server",
           handlerEntrypoint: "./src/handler.ts",
         }),
@@ -95,30 +95,53 @@ Stop the development server before you [build and deploy to Netlify](/deploy/net
 
 ## Options
 
-In `netlify()`, set [`output`](/configuration/#output) to `"server"`, `"static"`, or `"hybrid"`. To generate pages at build time, also set [`prerender`](/configuration/#prerender).
+In `deploy()`, set [`output`](/configuration/#output) to `"server"`, `"static"`, or `"hybrid"`. To generate pages at build time, also set [`prerender`](/configuration/#prerender).
+
+Keep `build.enabled: true` in `netlify()` for all three modes. Server and hybrid builds require it. Static builds also accept `netlify()` with packaging disabled. Either way, static builds publish only files.
 
 ### `handlerEntrypoint`
 
 **Type:** [`string | URL`](/configuration/#entrypoint-formats) (required)
 
-Specify the module that handles requests. Its default export must be an object with a `fetch(request, context)` method. If you only need the request, omit `context`.
+Specify the module that handles requests in every output mode, including static builds. Its default export must be an object with a `fetch` method. If a framework provides this module, specify its package export.
 
-### `config`
+Set the entry path only in `handlerEntrypoint`. The adapter rejects paths in `build.ssr` and `environments.ssr.build.ssr` because they override the handler entry.
 
-**Type:** `Omit<NetlifyPluginOptions, "middleware" | "build">` (optional)
+### `target`
 
-Use `config` to pass options to the [Netlify Vite plugin](https://www.npmjs.com/package/@netlify/vite-plugin). This example enables Netlify Blobs during development:
+**Type:** `"function" | "edge" | "server"` (default: `"function"`)
 
-```ts title="vite.config.ts" {9}
-import netlify from "@vite-deploy/netlify";
+The target selects the Netlify runtime. Pass the same value to both plugins so development, preview, and prerendering use the same handler arguments as the deployment. Omit `target` from both calls for a Netlify Function. Set `build.config` and `build.displayName` only in `netlify()`.
+
+To switch the sample app to an Edge Function, update the handler first. The Edge entry passes only the request:
+
+```ts title="src/handler.ts"
+import type { ExportedHandler } from "@vite-deploy/netlify";
+
+export default {
+  fetch(request) {
+    const { pathname } = new URL(request.url);
+    return Response.json({ pathname, ip: Netlify.context?.ip });
+  },
+} satisfies ExportedHandler<"edge">;
+```
+
+Then set `target` to `"edge"` in both plugins:
+
+```ts title="vite.config.ts"
+import netlify from "@netlify/vite-plugin";
+import deploy from "@vite-deploy/netlify";
 import { defineConfig } from "vite";
+
+const target = "edge";
 
 export default defineConfig({
   plugins: [
-    netlify({
+    netlify({ build: { enabled: true, target } }),
+    deploy({
+      target,
       output: "server",
       handlerEntrypoint: "./src/handler.ts",
-      config: { blobs: { enabled: true } },
     }),
   ],
 });
@@ -130,10 +153,14 @@ To turn off local request logs, set [`requestLoggingLevel`](/configuration/#requ
 
 ## Read the request context
 
-Netlify passes the [request context](https://docs.netlify.com/build/functions/api/#netlify-specific-context-object) as the second argument to `fetch`. For example, `context.server.region` identifies the region that handles the request. To access the same data in a helper function, use [`Netlify.context`](https://docs.netlify.com/build/functions/api/#netlify-global-object).
+For `"function"` and `"server"`, Netlify passes the [request context](https://docs.netlify.com/build/functions/api/#netlify-specific-context-object) as the second argument to `fetch`. For example, `context.server.region` identifies the region that handles the request.
 
-During development and preview, the adapter supplies sample values for `context.geo` and `context.server.region`. If your app uses the visitor's location, test it on Netlify. The local handler doesn't support `context.next()` or `context.rewrite()`.
+To access the current request context in an Edge handler or a helper function, use [`Netlify.context`](https://docs.netlify.com/build/functions/api/#netlify-global-object).
+
+During development and preview, the adapter supplies sample values for `context.geo` and `context.server.region`. The local handler doesn't support `context.next()` or `context.rewrite()`. Test Edge Functions in Deno and [Netlify Servers on Node.js 24 or later](https://docs.netlify.com/build/server/configuration/#nodejs-version).
 
 ## Static assets
 
-Netlify serves a file if it matches the request path. For server and hybrid builds, Netlify sends other requests to your function and lets browsers cache files in [`build.assetsDir`](https://vite.dev/config/build-options#build-assetsdir) for a year.
+Keep `dist` as your [publish directory](/deploy/netlify/#netlifytoml-file). The private server bundle stays in `.netlify/vite-deploy/server/`.
+
+Functions prefer matching static files. The Netlify plugin excludes built files and prerendered pages from Edge Function routing. [Netlify Servers](https://docs.netlify.com/build/server/configuration/#routing) handle requests after static files and Functions. For server and hybrid builds, browsers can cache files in [`build.assetsDir`](https://vite.dev/config/build-options#build-assetsdir) for a year.

@@ -1,5 +1,4 @@
 import { type ChildProcess, fork } from "node:child_process";
-import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -68,7 +67,6 @@ export async function startServer(opts: {
 }
 
 export async function runBuild(cwd: string): Promise<void> {
-	await rm(join(cwd, "dist"), { recursive: true, force: true });
 	const child = forkWorker();
 	await new Promise<void>((resolve, reject) => {
 		child.once("error", reject);
