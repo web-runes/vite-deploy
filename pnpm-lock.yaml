@@ -233,7 +233,7 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(workerd@1.20261216.1)
       '@vite-deploy/cloudflare':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../packages/cloudflare
       cf:
         specifier: ^1.1.0
@@ -261,7 +261,7 @@ importers:
         specifier: ^5.0.6
         version: 5.0.6
       '@vite-deploy/cloudflare':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../packages/cloudflare
       cf:
         specifier: ^1.1.0
@@ -283,7 +283,7 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(workerd@1.20261216.1)
       '@vite-deploy/cloudflare':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../packages/cloudflare
       cf:
         specifier: ^1.1.0
@@ -301,7 +301,7 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(workerd@1.20261216.1)
       '@vite-deploy/cloudflare':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../packages/cloudflare
       cf:
         specifier: ^1.1.0
@@ -319,7 +319,7 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(workerd@1.20261216.1)
       '@vite-deploy/cloudflare':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../packages/cloudflare
       cf:
         specifier: ^1.1.0
@@ -337,7 +337,7 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(workerd@1.20261216.1)
       '@vite-deploy/cloudflare':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../packages/cloudflare
       cf:
         specifier: ^1.1.0
@@ -389,7 +389,7 @@ importers:
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.3)
       '@vite-deploy/cloudflare':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../packages/cloudflare
       '@vitejs/plugin-react':
         specifier: ^6.3.0
@@ -420,7 +420,7 @@ importers:
         specifier: ^3.2.0
         version: 3.2.0(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@10.2.2)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@10.2.2)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
       '@vite-deploy/netlify':
-        specifier: ^0.3.3
+        specifier: ^0.4.0
         version: link:../../packages/netlify
       typescript:
         specifier: 7.0.2
@@ -445,7 +445,7 @@ importers:
         specifier: ^5.0.6
         version: 5.0.6
       '@vite-deploy/netlify':
-        specifier: ^0.3.3
+        specifier: ^0.4.0
         version: link:../../packages/netlify
       typescript:
         specifier: 7.0.2
@@ -464,7 +464,7 @@ importers:
         specifier: ^3.2.0
         version: 3.2.0(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@10.2.2)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@10.2.2)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
       '@vite-deploy/netlify':
-        specifier: ^0.3.3
+        specifier: ^0.4.0
         version: link:../../packages/netlify
       typescript:
         specifier: 7.0.2
@@ -479,7 +479,7 @@ importers:
         specifier: ^3.2.0
         version: 3.2.0(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@10.2.2)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@10.2.2)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
       '@vite-deploy/netlify':
-        specifier: ^0.3.3
+        specifier: ^0.4.0
         version: link:../../packages/netlify
       typescript:
         specifier: 7.0.2
@@ -494,7 +494,7 @@ importers:
         specifier: ^3.2.0
         version: 3.2.0(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@10.2.2)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@10.2.2)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
       '@vite-deploy/netlify':
-        specifier: ^0.3.3
+        specifier: ^0.4.0
         version: link:../../packages/netlify
       typescript:
         specifier: 7.0.2
@@ -509,7 +509,7 @@ importers:
         specifier: ^3.2.0
         version: 3.2.0(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@10.2.2)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@10.2.2)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
       '@vite-deploy/netlify':
-        specifier: ^0.3.3
+        specifier: ^0.4.0
         version: link:../../packages/netlify
       typescript:
         specifier: 7.0.2
@@ -558,7 +558,7 @@ importers:
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.3)
       '@vite-deploy/netlify':
-        specifier: ^0.3.3
+        specifier: ^0.4.0
         version: link:../../packages/netlify
       '@vitejs/plugin-react':
         specifier: ^6.3.0
@@ -592,7 +592,7 @@ importers:
         specifier: ^26.6.11
         version: 26.6.11
       '@vite-deploy/node':
-        specifier: ^0.0.8
+        specifier: ^0.1.0
         version: link:../../packages/node
       typescript:
         specifier: 7.0.2
@@ -611,7 +611,7 @@ importers:
         version: 1.0.8
     devDependencies:
       '@vite-deploy/node':
-        specifier: ^0.0.8
+        specifier: ^0.1.0
         version: link:../../packages/node
       typescript:
         specifier: 7.0.2
@@ -633,7 +633,7 @@ importers:
         specifier: ^5.0.6
         version: 5.0.6
       '@vite-deploy/node':
-        specifier: ^0.0.8
+        specifier: ^0.1.0
         version: link:../../packages/node
       typescript:
         specifier: 7.0.2
@@ -649,7 +649,7 @@ importers:
         version: 3.0.2
     devDependencies:
       '@vite-deploy/node':
-        specifier: ^0.0.8
+        specifier: ^0.1.0
         version: link:../../packages/node
       typescript:
         specifier: 7.0.2
@@ -671,7 +671,7 @@ importers:
         version: 1.0.8
     devDependencies:
       '@vite-deploy/node':
-        specifier: ^0.0.8
+        specifier: ^0.1.0
         version: link:../../packages/node
       typescript:
         specifier: 7.0.2
@@ -690,7 +690,7 @@ importers:
         version: 1.0.8
     devDependencies:
       '@vite-deploy/node':
-        specifier: ^0.0.8
+        specifier: ^0.1.0
         version: link:../../packages/node
       typescript:
         specifier: 7.0.2
@@ -709,7 +709,7 @@ importers:
         version: 1.0.8
     devDependencies:
       '@vite-deploy/node':
-        specifier: ^0.0.8
+        specifier: ^0.1.0
         version: link:../../packages/node
       typescript:
         specifier: 7.0.2
@@ -721,7 +721,7 @@ importers:
   examples/node-static:
     devDependencies:
       '@vite-deploy/node':
-        specifier: ^0.0.8
+        specifier: ^0.1.0
         version: link:../../packages/node
       typescript:
         specifier: 7.0.2
@@ -773,7 +773,7 @@ importers:
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.3)
       '@vite-deploy/node':
-        specifier: ^0.0.8
+        specifier: ^0.1.0
         version: link:../../packages/node
       '@vitejs/plugin-react':
         specifier: ^6.3.0
@@ -798,7 +798,7 @@ importers:
         specifier: ^0.1.3
         version: 0.1.3(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
       '@vite-deploy/vercel':
-        specifier: ^0.2.3
+        specifier: ^0.3.0
         version: link:../../packages/vercel
       typescript:
         specifier: 7.0.2
@@ -820,7 +820,7 @@ importers:
         specifier: ^5.0.6
         version: 5.0.6
       '@vite-deploy/vercel':
-        specifier: ^0.2.3
+        specifier: ^0.3.0
         version: link:../../packages/vercel
       typescript:
         specifier: 7.0.2
@@ -836,7 +836,7 @@ importers:
         version: 4.13.23
     devDependencies:
       '@vite-deploy/vercel':
-        specifier: ^0.2.3
+        specifier: ^0.3.0
         version: link:../../packages/vercel
       typescript:
         specifier: 7.0.2
@@ -848,7 +848,7 @@ importers:
   examples/vercel-hybrid:
     devDependencies:
       '@vite-deploy/vercel':
-        specifier: ^0.2.3
+        specifier: ^0.3.0
         version: link:../../packages/vercel
       typescript:
         specifier: 7.0.2
@@ -860,7 +860,7 @@ importers:
   examples/vercel-server:
     devDependencies:
       '@vite-deploy/vercel':
-        specifier: ^0.2.3
+        specifier: ^0.3.0
         version: link:../../packages/vercel
       typescript:
         specifier: 7.0.2
@@ -872,7 +872,7 @@ importers:
   examples/vercel-static:
     devDependencies:
       '@vite-deploy/vercel':
-        specifier: ^0.2.3
+        specifier: ^0.3.0
         version: link:../../packages/vercel
       typescript:
         specifier: 7.0.2
@@ -918,7 +918,7 @@ importers:
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.3)
       '@vite-deploy/vercel':
-        specifier: ^0.2.3
+        specifier: ^0.3.0
         version: link:../../packages/vercel
       '@vitejs/plugin-react':
         specifier: ^6.3.0
@@ -939,7 +939,7 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(workerd@1.20261216.1)
       '@vite-deploy/internal-helpers':
-        specifier: ^0.2.2
+        specifier: ^0.3.0
         version: link:../internal-helpers
       vite:
         specifier: ^8.0.0
@@ -977,7 +977,7 @@ importers:
         specifier: ^3.2.0
         version: 3.2.0(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@10.2.2)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@10.2.2)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
       '@vite-deploy/internal-helpers':
-        specifier: ^0.2.3
+        specifier: ^0.3.0
         version: link:../internal-helpers
       cookie-es:
         specifier: ^3.1.1
@@ -999,7 +999,7 @@ importers:
   packages/node:
     dependencies:
       '@vite-deploy/internal-helpers':
-        specifier: ^0.2.3
+        specifier: ^0.3.0
         version: link:../internal-helpers
       srvx:
         specifier: ^1.0.8
@@ -1018,7 +1018,7 @@ importers:
   packages/vercel:
     dependencies:
       '@vite-deploy/internal-helpers':
-        specifier: ^0.2.3
+        specifier: ^0.3.0
         version: link:../internal-helpers
       srvx:
         specifier: ^1.0.8
