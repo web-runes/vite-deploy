@@ -1,5 +1,18 @@
 # @vite-deploy/vercel
 
+## 0.3.0
+
+### Minor Changes
+
+- [#88](https://github.com/web-runes/vite-deploy/pull/88) [`4aceede`](https://github.com/web-runes/vite-deploy/commit/4aceede06db060c7bf35042993075a97cf1dd46b) Thanks [@florian-lefebvre](https://github.com/florian-lefebvre)! - **Breaking change:** `import.meta.env.PRERENDER` is now `false` during development on all adapters, even for static and hybrid builds with prerendering enabled. The flag is a boolean that's `true` only while Vite Deploy generates pages.
+  
+  To serve prerendered routes during development, check `import.meta.env.DEV || import.meta.env.PRERENDER` in your handler.
+
+### Patch Changes
+
+- Updated dependencies [[`4aceede`](https://github.com/web-runes/vite-deploy/commit/4aceede06db060c7bf35042993075a97cf1dd46b), [`4aceede`](https://github.com/web-runes/vite-deploy/commit/4aceede06db060c7bf35042993075a97cf1dd46b)]:
+  - @vite-deploy/internal-helpers@0.3.0
+
 ## 0.2.3
 
 ### Patch Changes

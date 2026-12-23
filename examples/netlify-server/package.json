@@ -10,7 +10,7 @@
 	},
 	"devDependencies": {
 		"@netlify/vite-plugin": "^3.2.0",
-		"@vite-deploy/netlify": "^0.3.3",
+		"@vite-deploy/netlify": "^0.4.0",
 		"typescript": "7.0.2",
 		"vite": "^8.4.0"
 	}
