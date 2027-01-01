@@ -276,8 +276,8 @@ importers:
   examples/cloudflare-hono:
     dependencies:
       hono:
-        specifier: ^4.13.23
-        version: 4.13.23
+        specifier: ^5.0.7
+        version: 5.0.7
     devDependencies:
       '@cloudflare/vite-plugin':
         specifier: ^2.1.1
@@ -457,8 +457,8 @@ importers:
   examples/netlify-hono:
     dependencies:
       hono:
-        specifier: ^4.13.23
-        version: 4.13.23
+        specifier: ^5.0.7
+        version: 5.0.7
     devDependencies:
       '@netlify/vite-plugin':
         specifier: ^3.2.0
@@ -661,8 +661,8 @@ importers:
   examples/node-hono:
     dependencies:
       hono:
-        specifier: ^4.13.23
-        version: 4.13.23
+        specifier: ^5.0.7
+        version: 5.0.7
       sirv:
         specifier: ^3.0.2
         version: 3.0.2
@@ -832,8 +832,8 @@ importers:
   examples/vercel-hono:
     dependencies:
       hono:
-        specifier: ^4.13.23
-        version: 4.13.23
+        specifier: ^5.0.7
+        version: 5.0.7
     devDependencies:
       '@vite-deploy/vercel':
         specifier: ^0.3.0
@@ -971,8 +971,8 @@ importers:
   packages/netlify:
     dependencies:
       '@netlify/functions':
-        specifier: ^6.1.2
-        version: 6.1.2
+        specifier: ^7.1.1
+        version: 7.1.1
       '@netlify/vite-plugin':
         specifier: ^3.2.0
         version: 3.2.0(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@10.2.2)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@10.2.2)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
@@ -2281,6 +2281,10 @@ packages:
     resolution: {integrity: sha512-465pszTiI4m5b+K92Akg3F2Bh59FQWWV5jPEOwDdwcWdsCRwWkYlzhFD5kJc9mFGj8snaQ0SShFEK+BVJxM3bw==}
     engines: {node: '>=22.12.0'}
 
+  '@netlify/cache@4.2.5':
+    resolution: {integrity: sha512-ArO1cjRaPe5yJCRc4jXI57EonTYjsTXJyAUzqAmH5zDQIN3veDN28qsIFwleHGXI1teyS5qa8gjPb3igUyOjHw==}
+    engines: {node: '>=22.12.0'}
+
   '@netlify/config@25.7.0':
     resolution: {integrity: sha512-I37jzaTzqo+9pL9ys97q2m8B5icPodipPYrlBm7Maa1mlMZsmgYE3gkbCqI3yunJEhtj6n4EdluSGFWlMWXUvQ==}
     engines: {node: '>=22.12.0'}
@@ -2321,6 +2325,10 @@ packages:
     resolution: {integrity: sha512-JTBCeefjypHueU+wlemiXSA69ZIaYw3dPOqOSDxLEZ7F0Pu3vZM+21GeIvJwjwbHMPKzzCpepmFSVK5YJ9AMDg==}
     engines: {node: '>=22.12.0'}
 
+  '@netlify/functions@7.1.1':
+    resolution: {integrity: sha512-LCfz+px+NaCYsIwMVtiinWtLThPndVJfP92cp3smT+nEVr4tNnt+HfftUbZEa//ID2hDjZxwIkB9D1aROBMV+g==}
+    engines: {node: '>=22.12.0'}
+
   '@netlify/headers-parser@10.1.1':
     resolution: {integrity: sha512-ooiSc/eN/ktuugZmY4GVPh6nBYz2um0zpemokDvTLLQPF12QyXil8N6fr82wdLi03WNowwiL98eultZkTyHlyw==}
     engines: {node: '>=22.12.0'}
@@ -2357,6 +2365,10 @@ packages:
     resolution: {integrity: sha512-mzlRsXQCo9a9Y4W/jiKvPrDOgmoVu+QIsQ2Lehi7hFJD7KlvEsCucJ2i1DOgN3LpYVbo8gyrxmGZFT2Jlf6SHA==}
     engines: {node: '>=22.12.0'}
 
+  '@netlify/runtime-utils@3.2.1':
+    resolution: {integrity: sha512-T1wWlCeWKm9BtOeEzX6NIo6E3k2EP6cDuJKSSW9fXtfVh9WRif7BDeSz5Ie521Y6VW7541uyXpULkZCuTGrKGQ==}
+    engines: {node: '>=22.12.0'}
+
   '@netlify/runtime@5.0.17':
     resolution: {integrity: sha512-ueusbrL96Ul/4xnCSC4jWp0TyfHDq3Etzc3lza+YDphUIhHn3VtjCEftnUxJZEvWtgboVDZaNJetGsMl74DSqg==}
     engines: {node: '>=22.12.0'}
@@ -2383,6 +2395,10 @@ packages:
 
   '@netlify/types@3.3.1':
     resolution: {integrity: sha512-LwPy3VpwMTETniJEgLr67yP8Rt8eORZaQ/NwVXhOOkv9q1F2SANSoJbfkhEmyLpwQ/aoPTAi0bULBDlFHXwEQA==}
+    engines: {node: '>=22.12.0'}
+
+  '@netlify/types@4.1.0':
+    resolution: {integrity: sha512-7ZEBvOy3HeOLXfEyFRv22+OZEWXH6AzPckPt6W9chKDKIchOlwgDwdWDbP+SwomRMa6tuu8b1y+mrKCf1C34/Q==}
     engines: {node: '>=22.12.0'}
 
   '@netlify/vite-plugin@3.2.0':
@@ -4384,9 +4400,9 @@ packages:
   hastscript@9.0.3:
     resolution: {integrity: sha512-1ALZXSmCGmW3h8AMz4R4+QKSKFi7sNgXLVwmwB8FYVtl1CwQ3WDkSAEY/d5tp1g/vbQgq2s1WlHgfO3jbw1TsA==}
 
-  hono@4.13.23:
-    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==}
-    engines: {node: '>=16.9.0'}
+  hono@5.0.7:
+    resolution: {integrity: sha512-YZ0M/t5liB3gN9ik2qzVucEixBVRT/Yv3RL4WrQH+LHD1Bkxk3GKaHJ+eAj+4LtLq+2rA1Ce2tsaO2pNW3e5nQ==}
+    engines: {node: '>=22.12.0'}
 
   hosted-git-info@7.0.2:
     resolution: {integrity: sha512-puUZAUKT5m8Zzvs72XWy3HtvVbTWljRE66cP60bxJzAqf2DgICo7lYTY2IHUmLnNpjYvw5bvmoHvPc0QO2a62w==}
@@ -7434,6 +7450,10 @@ snapshots:
     dependencies:
       '@netlify/runtime-utils': 3.1.0
 
+  '@netlify/cache@4.2.5':
+    dependencies:
+      '@netlify/runtime-utils': 3.2.1
+
   '@netlify/config@25.7.0':
     dependencies:
       '@netlify/api': 15.1.6
@@ -7564,6 +7584,11 @@ snapshots:
       '@netlify/cache': 4.2.2
       '@netlify/types': 3.3.1
 
+  '@netlify/functions@7.1.1':
+    dependencies:
+      '@netlify/cache': 4.2.5
+      '@netlify/types': 4.1.0
+
   '@netlify/headers-parser@10.1.1':
     dependencies:
       escape-string-regexp: 5.0.0
@@ -7609,6 +7634,8 @@ snapshots:
 
   '@netlify/runtime-utils@3.1.0': {}
 
+  '@netlify/runtime-utils@3.2.1': {}
+
   '@netlify/runtime@5.0.17(supports-color@10.2.2)':
     dependencies:
       '@netlify/blobs': 11.1.12(supports-color@10.2.2)
@@ -7639,6 +7666,8 @@ snapshots:
   '@netlify/types@2.8.0': {}
 
   '@netlify/types@3.3.1': {}
+
+  '@netlify/types@4.1.0': {}
 
   '@netlify/vite-plugin@3.2.0(@types/node@26.6.11)(bare-buffer@3.7.4)(supports-color@10.2.2)(unstorage@1.17.6(@netlify/blobs@11.1.12(supports-color@10.2.2)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
@@ -9838,7 +9867,7 @@ snapshots:
       property-information: 7.2.0
       space-separated-tokens: 2.0.2
 
-  hono@4.13.23: {}
+  hono@5.0.7: {}
 
   hosted-git-info@7.0.2:
     dependencies:

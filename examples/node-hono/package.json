@@ -10,7 +10,7 @@
 		"start": "node dist/server/index.mjs"
 	},
 	"dependencies": {
-		"hono": "^4.13.23",
+		"hono": "^5.0.7",
 		"sirv": "^3.0.2",
 		"srvx": "^1.0.8"
 	},
