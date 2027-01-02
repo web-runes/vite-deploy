@@ -9,11 +9,11 @@
 		"preview": "vite preview"
 	},
 	"dependencies": {
-		"hono": "^4.13.23"
+		"hono": "^4.13.28"
 	},
 	"devDependencies": {
 		"@vite-deploy/vercel": "^0.3.0",
-		"typescript": "7.0.2",
-		"vite": "^8.4.0"
+		"typescript": "7.1.2",
+		"vite": "^8.4.6"
 	}
 }

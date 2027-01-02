@@ -2,7 +2,7 @@
 	"name": "root",
 	"private": true,
 	"type": "module",
-	"packageManager": "pnpm@12.25.1",
+	"packageManager": "pnpm@12.31.0",
 	"engines": {
 		"node": ">=22.12.0"
 	},
@@ -17,9 +17,9 @@
 		"ci:publish": "changeset publish"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.9",
-		"@changesets/cli": "3.1.0",
-		"@changesets/changelog-github": "2.0.0",
-		"pkg-pr-new": "0.0.95"
+		"@biomejs/biome": "2.6.12",
+		"@changesets/cli": "3.2.0",
+		"@changesets/changelog-github": "2.0.1",
+		"pkg-pr-new": "0.0.96"
 	}
 }

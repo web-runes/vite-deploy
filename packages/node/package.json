@@ -39,11 +39,11 @@
 		"vite": "^8.0.0"
 	},
 	"devDependencies": {
-		"@types/node": "^26.6.11",
-		"typescript": "7.0.2"
+		"@types/node": "^26.6.12",
+		"typescript": "7.1.2"
 	},
 	"dependencies": {
 		"@vite-deploy/internal-helpers": "^0.3.0",
-		"srvx": "^1.0.8"
+		"srvx": "^1.0.11"
 	}
 }
