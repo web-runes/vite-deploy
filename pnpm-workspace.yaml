@@ -10,7 +10,7 @@ allowBuilds:
 linkWorkspacePackages: true
 overrides:
   # TODO: Remove this override once Miniflare uses workerd 1.20261216.1 or later.
-  "miniflare@5.20261210.1>workerd": 1.20261216.1
+  "miniflare@5.20261210.1>workerd": 1.20261229.1
 preferWorkspacePackages: true
 # This prevents the examples to have the `workspace:` prefix
 saveWorkspaceProtocol: false
